@@ -32,7 +32,7 @@ its failure within the next year? Did the signals that worked in 2008–2012 sti
 | 5 | Interpretation: coefficients, permutation importance, per-bank event-time charts for named failures | reports/figures | |
 | 6 | Robustness: horizon 2y, lag 60d, size buckets, excluding the 3 large 2023 banks, bootstrap CIs by bank | | |
 | 7 | Optional text: 10-K risk-factor language for listed holding companies (EDGAR) vs the numbers | | optional |
-| 8 | Azure: scheduled ingest + SQL + Power BI research report (historical only) | docs/AZURE.md | optional |
+| 8 | Dashboard (Power BI, 1 page: score, top 5 + reasons, red flags + remediation, what-if) + Foundry analyst chat | docs/DASHBOARD.md | done 2026-11-24 |
 | 9 | README + blog post + executed notebook | blog/, notebooks/ | |
 
 ## Known risks

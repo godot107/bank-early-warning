@@ -20,6 +20,9 @@ equity $15.5B. Estimated uninsured deposits were $151.6B of $175.4B (86%). The T
   in that category. About 10% of rows are missing them.
 - Year-to-date income fields (`EINTEXP`) are annualized by quarter number.
 - The "Texas ratio" omits other real estate owned. It's an approximation.
+- About 0.25% of reports have no GAAP equity figure (EQ). The dashboard's what-if math uses Tier 1 capital for those.
+- Tier 1 capital in dollars is approximated as the Tier 1 leverage ratio × total assets. Tangible equity, used for the
+  PCA 2% line, is approximated by Tier 1 capital.
 
 ## Possible later sources
 

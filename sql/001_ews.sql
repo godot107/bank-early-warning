@@ -1,0 +1,67 @@
+-- Early-warning research tables (schema ews) in the shared dev database. Idempotent: safe to re-run.
+--   ews.bank_quarter  one row per bank-quarter 2005Q1-2022Q4: score, tier, drivers, ratios, what-if inputs ($M)
+--   ews.flag          red-flag indicators breached (Elevated+ banks and every bank that later failed)
+--   ews.kpi           indicator catalog: threshold, basis, CAMELS component, remediation, sources
+--   ews.metric        backtest results of the score (walk-forward)
+--   ews.passage       guidance library for the analyst agent (full-text indexed)
+-- Names: failed banks only; all other banks are pseudonyms (docs/SCOPE.md). No certificate numbers for them.
+IF SCHEMA_ID('ews') IS NULL EXEC('CREATE SCHEMA ews');
+GO
+IF OBJECT_ID('ews.bank_quarter') IS NULL
+CREATE TABLE ews.bank_quarter (
+    bq nvarchar(30) NOT NULL CONSTRAINT pk_ews_bq PRIMARY KEY,
+    bank_key nvarchar(20) NOT NULL, bank nvarchar(120) NOT NULL, quarter nchar(7) NOT NULL, report_date date NOT NULL,
+    state nvarchar(2) NULL, outcome nvarchar(40) NOT NULL, failed_within_1y float NULL,
+    risk_score float NULL, tier nvarchar(10) NULL, lens nvarchar(12) NULL, rank_in_quarter int NULL,
+    credit_pct float NULL, rate_pct float NULL,
+    driver_1 nvarchar(40) NULL, driver_2 nvarchar(40) NULL, driver_3 nvarchar(40) NULL,
+    red_flags int NULL, top_red_flag nvarchar(120) NULL, tier_action nvarchar(200) NULL,
+    equity_ratio float NULL, leverage_ratio float NULL, npl_ratio float NULL, texas_ratio float NULL, roa float NULL,
+    cre_to_capital float NULL, construction_to_capital float NULL, brokered_share float NULL, uninsured_share float NULL,
+    unrealized_loss_equity float NULL, htm_adjusted_equity float NULL, uninsured_coverage float NULL, loan_growth_1y float NULL,
+    assets_m float NULL, equity_m float NULL, tier1_m float NULL, deposits_m float NULL, uninsured_m float NULL,
+    cash_m float NULL, afs_fv_m float NULL, htm_fv_m float NULL, htm_cost_m float NULL, afs_cost_m float NULL,
+    loans_m float NULL, noncurrent_m float NULL, reserves_m float NULL, loss_to_critical_m float NULL,
+    loss_to_undercap_m float NULL
+);
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_ews_bq_quarter')
+    CREATE INDEX ix_ews_bq_quarter ON ews.bank_quarter (quarter, rank_in_quarter) INCLUDE (bank, risk_score, tier);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_ews_bq_bank')
+    CREATE INDEX ix_ews_bq_bank ON ews.bank_quarter (bank_key, report_date);
+GO
+IF OBJECT_ID('ews.flag') IS NULL
+CREATE TABLE ews.flag (bq nvarchar(30) NOT NULL, flag_id nvarchar(30) NOT NULL, severity int NOT NULL,
+                       CONSTRAINT pk_ews_flag PRIMARY KEY (bq, flag_id));
+IF OBJECT_ID('ews.kpi') IS NULL
+CREATE TABLE ews.kpi (
+    id nvarchar(30) NOT NULL CONSTRAINT pk_ews_kpi PRIMARY KEY, label nvarchar(120) NOT NULL, camels nchar(1) NOT NULL,
+    metric nvarchar(40) NOT NULL, op nvarchar(2) NOT NULL, threshold float NOT NULL, severity int NOT NULL,
+    basis nvarchar(30) NOT NULL, supervisor nvarchar(400) NOT NULL, bank nvarchar(300) NOT NULL,
+    source_titles nvarchar(800) NOT NULL, source_urls nvarchar(1000) NOT NULL);
+IF OBJECT_ID('ews.metric') IS NULL
+CREATE TABLE ews.metric (period nvarchar(30) NOT NULL, score nvarchar(20) NOT NULL, roc_auc float, pr_auc float,
+                         recall_critical_top1pct float, recall_high_top5pct float, positives int,
+                         CONSTRAINT pk_ews_metric PRIMARY KEY (period, score));
+IF OBJECT_ID('ews.passage') IS NULL
+CREATE TABLE ews.passage (passage_id int IDENTITY CONSTRAINT pk_ews_passage PRIMARY KEY,
+                          source_key nvarchar(20) NOT NULL, title nvarchar(200) NOT NULL, url nvarchar(400) NOT NULL,
+                          page int NOT NULL, text nvarchar(max) NOT NULL);
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.fulltext_catalogs WHERE name = 'kb_ft') CREATE FULLTEXT CATALOG kb_ft;
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.fulltext_indexes WHERE object_id = OBJECT_ID('ews.passage'))
+    CREATE FULLTEXT INDEX ON ews.passage (text LANGUAGE 1033, title LANGUAGE 1033)
+        KEY INDEX pk_ews_passage ON kb_ft WITH CHANGE_TRACKING AUTO;
+GO
+-- One row per quarter: what the dashboard's header cards show.
+CREATE OR ALTER VIEW ews.v_quarter AS
+SELECT quarter, report_date, COUNT(*) AS banks,
+       SUM(CASE WHEN tier = 'Critical' THEN 1 ELSE 0 END) AS critical,
+       SUM(CASE WHEN tier = 'High' THEN 1 ELSE 0 END) AS high,
+       SUM(CASE WHEN tier = 'Elevated' THEN 1 ELSE 0 END) AS elevated,
+       SUM(CASE WHEN failed_within_1y = 1 THEN 1 ELSE 0 END) AS failed_within_1y,
+       SUM(CASE WHEN tier = 'Critical' AND failed_within_1y = 1 THEN 1 ELSE 0 END) AS critical_failed_within_1y,
+       SUM(assets_m) AS assets_m
+FROM ews.bank_quarter GROUP BY quarter, report_date;
+GO

@@ -20,3 +20,11 @@ Container Apps job (manual or quarterly trigger)
   tear down with the down script.
 - Option: reuse the existing dev resource group and SQL server from the sibling project. It saves setup
   but couples the teardowns.
+
+## As built (2026-11-24)
+
+The owner chose to reuse the sibling project's dev resource group. The data and the agent share its free-offer
+SQL database (schema `ews`) and its Foundry project. The chat page has its own Function App on Flex Consumption,
+which scales to zero, plus storage and App Insights, all tagged `project=bank-early-warning`. Sign-in is Entra ID,
+with 30 questions per person per day. `infra/down.sh` removes only this project's pieces. Measured cost: the
+10-question eval costs about $0.03, and the SQL load and Power BI push are within free tiers.

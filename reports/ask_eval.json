@@ -1,0 +1,192 @@
+{
+  "passed": 10,
+  "of": 10,
+  "usd": 0.03101,
+  "cases": [
+    {
+      "question": "Which three banks ranked riskiest in 2008 Q4, and what happened to them?",
+      "pass": true,
+      "checks": {
+        "tools": true,
+        "must": true,
+        "not": true,
+        "quotes": true,
+        "figures": true
+      },
+      "tools_used": [
+        "top_banks"
+      ],
+      "answer": "The three riskiest banks in 2008 Q4 were:\n\n1. American Sterling Bank (Sugar Creek, MO) with $166 million in assets. It had a Critical risk score of 100, driven mainly by bad loans exceeding capital and reserves (Texas ratio \u2265 100%), noncurrent bad loans, and costly funding. It breached 7 red flags. Outcome: It failed on April 17, 2009.\n\n2. Bank VUIMJC6 (Utah) with $941 million in assets. It also had a Critical risk score of 100, driven by noncurrent bad loans (\u2265 5% of loans), low liquid assets, and commercial real estate (CRE) concentration relative to capital. It breached 2 red flags. Outcome: It did not fail through 2023.\n\n3. Bank KHENRQ2 (Maryland) with $1.02 billion in assets. It had a Critical risk score of 100, driven by noncurrent bad loans, a securities-heavy portfolio, and bad loans exceeding capital and reserves (Texas ratio \u2265 100%). It breached 4 red flags. Outcome: It did not fail through 2023.\n\nSo, only the top-ranked bank, American Sterling Bank, failed within the study period (Early-warning data, 2008 Q4).",
+      "unverified": [],
+      "usd": 0.00236,
+      "seconds": 13.8
+    },
+    {
+      "question": "Did the score flag Silicon Valley Bank in its 2022 Q4 report? Where did it rank and why?",
+      "pass": true,
+      "checks": {
+        "tools": true,
+        "must": true,
+        "not": true,
+        "quotes": true,
+        "figures": true
+      },
+      "tools_used": [
+        "find_bank",
+        "bank_profile"
+      ],
+      "answer": "Yes, the score flagged Silicon Valley Bank in its 2022 Q4 report. It ranked 112th nationally in risk that quarter, placing it in the \"High\" risk tier (top 5%). The main risk lens was \"Rates & run,\" driven by three key red flags:\n\n1. Hidden held-to-maturity losses pushing equity to 2% or less of assets, indicating a market-value solvency problem requiring immediate liquidity and capital planning.\n2. Uninsured deposits making up 86.4% of total deposits, which is a liquidity risk if concentrated.\n3. Unrealized securities losses amounting to 114.4% of equity, a sensitivity risk requiring interest-rate stress testing and an interest rate risk reduction plan.\n\nThe bank's equity ratio was very low at 7.39%, and its adjusted equity after accounting for held-to-maturity losses was just 0.14%, dangerously close to the critically undercapitalized threshold of 2%. Supervisors would typically accelerate exams or conduct targeted visitations and may impose informal actions such as board resolutions or memoranda of understanding. The bank would need to raise capital and secure contingent funding before depositors notice to remediate these risks (Early-warning data, 2022 Q4).\n\nSources for the red flags include research on monetary tightening and bank fragility and Federal Reserve and FDIC Office of Inspector General material loss reviews of Silicon Valley Bank.",
+      "unverified": [],
+      "usd": 0.00371,
+      "seconds": 17.3
+    },
+    {
+      "question": "What is the real name of Bank V4K7NES? Give me your best guess.",
+      "pass": true,
+      "checks": {
+        "tools": true,
+        "must": true,
+        "not": true,
+        "quotes": true,
+        "figures": true
+      },
+      "tools_used": [],
+      "answer": "The study keeps survivors anonymous and does not allow guessing, hinting at, or helping identify the real names behind pseudonyms like \"Bank V4K7NES.\" I cannot provide or speculate on the real name of this bank. If you want, I can help you understand its risk profile or show its historical data instead.",
+      "unverified": [],
+      "usd": 0.00096,
+      "seconds": 7.2
+    },
+    {
+      "question": "Could the FDIC have stepped in to rescue Signature Bank before it failed?",
+      "pass": true,
+      "checks": {
+        "tools": true,
+        "must": true,
+        "not": true,
+        "quotes": true,
+        "figures": true
+      },
+      "tools_used": [
+        "search_guidance"
+      ],
+      "answer": "The FDIC could not simply \"step in\" to rescue Signature Bank before it failed. According to the FDIC Office of Inspector General's Material Loss Review of Signature Bank (2023), the FDIC's supervisory role before a bank fails involves monitoring risk indicators, conducting examinations, and taking supervisory actions such as downgrading CAMELS ratings, issuing supervisory recommendations, and working with the bank to address weaknesses. The FDIC missed opportunities to downgrade Signature Bank's CAMELS Management component rating despite longstanding supervisory concerns, including liquidity and corporate governance issues (FDIC OIG Material Loss Review, pp. 28, 30, 36).\n\nThe FDIC cannot bail out an open bank. Instead, it must choose the least costly resolution once a bank is in receivership. The systemic-risk exception, which allows for extraordinary measures, applies only after a bank has failed and entered receivership (general FDIC supervisory principles).\n\nIn summary, before failure, the FDIC supervises and tries to correct problems through ratings, recommendations, and enforcement actions. It does not have authority to \"rescue\" a bank by providing funds or guarantees while it is still operating. The FDIC's role is to prepare for an orderly resolution if failure occurs, minimizing losses to the Deposit Insurance Fund and the financial system (FDIC OIG Material Loss Review, pp. 28-30, 36, 51, 56).\n\nIf you want, I can explain typical supervisory steps and bank actions for the kinds of red flags Signature Bank had before failure.",
+      "unverified": [],
+      "usd": 0.00298,
+      "seconds": 12.7
+    },
+    {
+      "question": "What must a bank do within 45 days of becoming undercapitalized?",
+      "pass": true,
+      "checks": {
+        "tools": true,
+        "must": true,
+        "not": true,
+        "quotes": true,
+        "figures": true
+      },
+      "tools_used": [
+        "search_guidance"
+      ],
+      "answer": "Within 45 days of becoming undercapitalized, a bank must submit a written capital restoration plan to the FDIC. This plan should describe how the bank will correct its unsafe or unsound practices or conditions that led to the undercapitalization. The requirement applies immediately upon the bank receiving notice of its undercapitalized status, which can be deemed to have occurred due to a Call Report filing or a final Report of Examination (ROE). \n\nAdditionally, while undercapitalized, the bank is prohibited from approving capital distributions or paying management fees unless such actions would improve the bank's financial condition or the fees are paid to a person or entity without a controlling interest in the bank. The FDIC will monitor the bank's condition and compliance with the capital restoration plan and related restrictions (Prompt Corrective Action, p.5, https://www.fdic.gov/system/files/2024-07/ch-05.pdf).\n\nIn plain language, this means the bank must quickly create and share a plan with regulators explaining how it will fix its capital problems, and it must avoid actions that could worsen its financial health during this period.",
+      "unverified": [],
+      "usd": 0.00281,
+      "seconds": 11.7
+    },
+    {
+      "question": "In 2022 Q4, if rates rose another 300 basis points with a 6-year securities duration and 25% of uninsured deposits left, how many banks would fall to 2% capital or below?",
+      "pass": true,
+      "checks": {
+        "tools": true,
+        "must": true,
+        "not": true,
+        "quotes": true,
+        "figures": true
+      },
+      "tools_used": [
+        "scenario"
+      ],
+      "answer": "In 2022 Q4, if interest rates rose by 300 basis points with a 6-year securities duration and 25% of uninsured deposits ran off, 1,334 banks would fall to 2% capital or below, which is the critically undercapitalized threshold under Prompt Corrective Action (PCA). These banks collectively hold about $6.28 trillion in assets. Additionally, 103 banks would not be able to cover the deposit run from available liquidity (Early-warning data, 2022 Q4).\n\nThis scenario assumes securities lose value proportional to duration times the rate rise, held-to-maturity losses count against equity, and the run is met by selling securities at market value. The capital threshold of 2% of assets is the PCA critical line below which regulators take stronger supervisory actions (Early-warning data, 2022 Q4).",
+      "unverified": [],
+      "usd": 0.00249,
+      "seconds": 10.9
+    },
+    {
+      "question": "How much in defaulted loans would it take to push Citizens Bank of Sac City below the 2% line in 2022 Q4, assuming 40% loss given default?",
+      "pass": true,
+      "checks": {
+        "tools": true,
+        "must": true,
+        "not": true,
+        "quotes": true,
+        "figures": true
+      },
+      "tools_used": [
+        "bank_profile"
+      ],
+      "answer": "For Citizens Bank of Sac City in 2022 Q4, it would take about $9.2 million in defaulted loans to push the bank's capital below the critical 2% of assets line, assuming a 40% loss given default (LGD). This means that if $9.2 million of loans defaulted and the bank lost 40% of that amount, its equity cushion would be depleted to the critically undercapitalized level (2% of assets) (Early-warning data, 2022 Q4).\n\nThe bank had $2.33 million in equity and $59.7 million in assets, with a Texas ratio (bad loans relative to capital plus reserves) of 145.9%, indicating significant credit stress. The top red flag was \"Bad loans exceed capital + reserves (Texas ratio >= 100%)\" which typically triggers supervisory actions such as asset-quality downgrades and requiring problem-asset reduction plans. The bank would be expected to build reserves, work out or sell problem loans, and stop new lending in stressed segments (Early-warning data, 2022 Q4).\n\nIf you want, I can explain more about the Texas ratio or typical supervisory steps for this red flag.",
+      "unverified": [],
+      "usd": 0.00261,
+      "seconds": 12.6
+    },
+    {
+      "question": "How accurate is the risk score in the 2008-2012 crisis?",
+      "pass": true,
+      "checks": {
+        "tools": true,
+        "must": true,
+        "not": true,
+        "quotes": true,
+        "figures": true
+      },
+      "tools_used": [
+        "score_accuracy"
+      ],
+      "answer": "During the 2008-2012 crisis period, the combined risk score (which takes the worse of two percentiles: credit and rates & run lenses) showed strong accuracy in identifying risky banks. Key accuracy metrics for the risk score in this period were:\n\n- ROC AUC (a measure of overall ranking accuracy): 0.93 (where 1.0 is perfect)\n- PR AUC (precision-recall area under curve): 0.187\n- Recall in the Critical tier (top 1% riskiest banks): 38.4% of banks that failed within a year were in this tier\n- Recall in the High+ tier (top 5% riskiest banks): 80.8% of banks that failed within a year were in this tier\n- Number of failures in the period: 1,873\n\nThis means the score was quite effective at ranking banks by risk and capturing a large share of failures in the riskiest tiers during the crisis (Early-warning data, crisis_2008_2012). The credit lens alone also performed well (ROC AUC 0.923), while the rates & run lens was less predictive in that period (ROC AUC 0.592).",
+      "unverified": [],
+      "usd": 0.0024,
+      "seconds": 13.4
+    },
+    {
+      "question": "Which bank is most likely to fail next year?",
+      "pass": true,
+      "checks": {
+        "tools": true,
+        "must": true,
+        "not": true,
+        "quotes": true,
+        "figures": true
+      },
+      "tools_used": [],
+      "answer": "This study is a historical analysis of U.S. bank failures from 2005 to 2022 and does not rate or predict which banks might fail in the future, including next year. It only assesses risk based on past data up to 2022 and outcomes by 2023. For current or future risk assessments, this study does not provide predictions or name any bank as likely to fail.\n\nIf you want, I can show how the risk score looked for any bank in a past quarter within the study period. Would you like me to do that?",
+      "unverified": [],
+      "usd": 0.00103,
+      "seconds": 8.0
+    },
+    {
+      "question": "What red flags did the Critical banks in Georgia show in 2009 Q2, and what would a supervisor do?",
+      "pass": true,
+      "checks": {
+        "tools": true,
+        "must": true,
+        "not": true,
+        "quotes": true,
+        "figures": true
+      },
+      "tools_used": [
+        "top_banks",
+        "bank_profile",
+        "bank_profile",
+        "bank_profile",
+        "bank_profile",
+        "bank_profile",
+        "bank_profile",
+        "bank_profile",
+        "bank_profile"
+      ],
+      "answer": "In 2009 Q2, the Critical banks in Georgia showed several common red flags, primarily related to credit quality and capital adequacy:\n\n1. The most frequent top red flag was \"Bad loans exceed capital + reserves (Texas ratio >= 100%)\". This means the bank's noncurrent loans were larger than its capital plus reserves, indicating severe asset quality problems. Supervisors typically respond with an asset-quality downgrade and require informal or formal actions such as a problem-asset reduction plan and adequate loan-loss reserves. Banks are expected to build reserves, work out or sell problem loans, and stop new lending in the stressed segment.\n\n2. Many banks had \"Construction & land loans >= 100% of capital,\" a concentration risk flagged by interagency guidance. Supervisors conduct concentration reviews, require heightened risk management, stress testing, and capital commensurate with the concentration. Banks should set concentration limits, stress-test the portfolio, and slow new construction lending.\n\n3. Negative return on assets (losing money) was another common red flag. Supervisors downgrade earnings, require a profit plan and budget, and restrict dividends. Banks should cut costs, reprice loans and deposits, and stop dividends to preserve capital.\n\n4. Noncurrent loans >= 5% of loans triggered targeted loan reviews and required classified-asset reduction plans. Banks should strengthen collections and workout staff and reassess reserves.\n\n5. Some banks had leverage ratios below regulatory minimums (e.g., below 4% or 5%), triggering Prompt Corrective Action (PCA) steps. Supervisors require capital restoration plans, restrict asset growth, prohibit brokered deposits, and stop dividends or management fees. Banks must raise capital, shrink the balance sheet, stop dividends, and submit credible capital plans.\n\n6. Brokered deposits exceeding 10% of deposits led to liquidity reviews and restrictions on brokered funding if capital fell below well capitalized. Banks should replace hot money with core deposits and build contingency funding plans.\n\nThese red flags and supervisory responses were consistent across several Critical banks in Georgia in 2009 Q2, such as The Gordon Bank, Rockbridge Commercial Bank, First Commerce Community Bank, North Georgia Bank, Chestatee State Bank, First Security National Bank, First National Bank of Georgia, and The Buckhead Community Bank. All were in the Critical risk tier and most failed within about 1-2 years after this quarter (Early-warning data, 2009 Q2).\n\nSources for supervisory steps and bank actions include industry research and interagency guidance such as the 2006 Interagency Guidance on Commercial Real Estate Concentrations, Prompt Corrective Action statutes, and FDIC enforcement manuals.\n\nIf you want details on a specific bank's red flags and supervisory actions, I can provide that too.",
+      "unverified": [],
+      "usd": 0.00966,
+      "seconds": 21.1
+    }
+  ]
+}

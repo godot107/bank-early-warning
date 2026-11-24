@@ -14,6 +14,17 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python src/train.py          # walk-forward + 2023 case + leaky contrast -> reports/RESULTS.md, results.json
 .venv/bin/pytest -q tests
 tools/neutral_check.sh                 # before every commit (term list in private/, untracked)
+
+# Dashboard + analyst chat (docs/DASHBOARD.md)
+.venv/bin/python src/score.py          # risk score, tiers, reasons, red flags, what-if inputs -> data/processed
+.venv/bin/python src/guidance.py       # FDIC/interagency/OIG/research docs -> passages (pypdf, free)
+.venv/bin/python src/load_sql.py       # -> Azure SQL schema ews (shared loandesk DB of ../failed-bank-docai)
+cd src && ../.venv/bin/python powerbi.py publish [--recreate] && ../.venv/bin/python powerbi.py report; cd ..
+.venv/bin/python src/agent.py create   # Foundry agent bank-risk-analyst (EWS_AGENT_ID -> .env)
+app/deploy.sh                          # chat page func-ews-* /analyst (+ smoke test)
+.venv/bin/python tools/ask_eval.py     # 10-question eval (~$0.03)
+# one-time Azure: infra/auth.sh -> infra/up.sh -> agent create -> infra/up.sh -> infra/auth.sh (redirect)
+#   -> tools/run_sql.py sql/002_app_access.sql -> app/deploy.sh.  Teardown: infra/down.sh (this project only)
 ```
 
 ## Decisions / constraints
@@ -28,6 +39,12 @@ tools/neutral_check.sh                 # before every commit (term list in priva
   `src/panel.py` (feature lists).
 - Public framing is neutral: personal research, with agencies named only as data sources. Pass
   `tools/neutral_check.sh` before committing.
-- Local git only, no remote yet. Ask before creating a GitHub repo. Azure is optional (docs/AZURE.md);
-  follow the workspace spending rules.
+- Local git only, no remote yet. Ask before creating a GitHub repo.
+- Azure (2026-11-24): lives in the sibling's `rg-failed-bank-docai-dev` (owner's choice): schema `ews` in its free-offer
+  `loandesk` DB, agent in its Foundry project `loan-desk` (gpt-4.1-mini), own Function App `func-ews-*` + storage
+  (tag project=bank-early-warning), Entra app `ews-bank-risk-analyst`. Power BI workspace `bank-early-warning`
+  (push dataset "Bank Early Warning"; publish = refresh). Trial ends 12/5: spending limit stays ON.
+- Dashboard naming rule: failed banks named; all others pseudonyms from a keyed hash (private/pseudonym.key); no
+  CERT for them leaves src/score.py. The agent refuses to unmask and never names a bank as likely to fail today.
+- Indicators/remediation: src/kpis.py (thresholds + sources) is the single source; docs/INDICATORS.md is generated.
 - HTTP User-Agent = project name + contact@willieman.com.

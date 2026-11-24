@@ -1,0 +1,71 @@
+{
+  "crisis_2008_2012": {
+    "risk_score": {
+      "roc_auc": 0.93,
+      "pr_auc": 0.187,
+      "recall_critical_top1pct": 0.384,
+      "recall_high_top5pct": 0.808,
+      "positives": 1873
+    },
+    "credit_pct": {
+      "roc_auc": 0.923,
+      "pr_auc": 0.317,
+      "recall_critical_top1pct": 0.351,
+      "recall_high_top5pct": 0.763,
+      "positives": 1873
+    },
+    "rate_pct": {
+      "roc_auc": 0.592,
+      "pr_auc": 0.023,
+      "recall_critical_top1pct": 0.038,
+      "recall_high_top5pct": 0.111,
+      "positives": 1873
+    }
+  },
+  "quiet_2013_2021": {
+    "risk_score": {
+      "roc_auc": 0.972,
+      "pr_auc": 0.089,
+      "recall_critical_top1pct": 0.778,
+      "recall_high_top5pct": 0.921,
+      "positives": 203
+    },
+    "credit_pct": {
+      "roc_auc": 0.984,
+      "pr_auc": 0.17,
+      "recall_critical_top1pct": 0.768,
+      "recall_high_top5pct": 0.916,
+      "positives": 203
+    },
+    "rate_pct": {
+      "roc_auc": 0.574,
+      "pr_auc": 0.007,
+      "recall_critical_top1pct": 0.084,
+      "recall_high_top5pct": 0.167,
+      "positives": 203
+    }
+  },
+  "2022_reports": {
+    "risk_score": {
+      "roc_auc": 0.908,
+      "pr_auc": 0.007,
+      "recall_critical_top1pct": 0.083,
+      "recall_high_top5pct": 0.5,
+      "positives": 12
+    },
+    "credit_pct": {
+      "roc_auc": 0.366,
+      "pr_auc": 0.002,
+      "recall_critical_top1pct": 0.0,
+      "recall_high_top5pct": 0.167,
+      "positives": 12
+    },
+    "rate_pct": {
+      "roc_auc": 0.928,
+      "pr_auc": 0.01,
+      "recall_critical_top1pct": 0.083,
+      "recall_high_top5pct": 0.417,
+      "positives": 12
+    }
+  }
+}

@@ -49,6 +49,36 @@ already seen, and 2001–2021 had no failures of this kind.
 model frozen at the end of 2007 and tested on the crisis. The random split lets later quarters of the same
 bank, and future failures, leak into training.
 
+## The dashboard and the analyst chat
+
+One Power BI page answers *"Which banks looked most at risk, why, and what would help?"* for any quarter
+from 2005 to 2022 ([docs/DASHBOARD.md](docs/DASHBOARD.md)):
+
+- **Risk score (0–100) and tier.** The score is the worse of the credit model and the rates-and-run lens.
+  Tiers: Critical = riskiest 1%, High = top 5%, Elevated = top 20%. In 2008 Q4, 22% of the 176 Critical banks
+  failed within a year, against a base rate of about 0.35%.
+- **Top 5 banks that quarter, with reasons.** Each row shows the model's two main drivers, the worst red flag,
+  and the dollars of defaulted loans that would push the bank to the 2% capital line.
+- **Red flags and remediation.** There are 14 indicators, each tied to its basis (law, interagency guidance,
+  research or rule of thumb), with the typical supervisory step and what the bank itself can do
+  ([docs/INDICATORS.md](docs/INDICATORS.md)).
+- **What-if scenarios.** You can set a rate rise, securities duration, a run by uninsured depositors, loan
+  defaults and loss given default. The page then counts the banks that fall to 2% capital or can't cover the
+  run, and lists the weakest. Example: at 2022 Q4, with +300 bp, a 6-year duration and 25% of uninsured
+  deposits leaving, 1,334 of 4,773 banks fall to 2% or below on a market-value basis.
+
+A **chat analyst** (an Azure AI Foundry agent behind Entra sign-in) answers questions about the same data and
+the guidance behind it: the PCA statute and FDIC enforcement manual, the 2006 CRE guidance, interest-rate-risk
+guidance, the SVB and Signature reviews, and the Resolutions Handbook. It cites a source for each claim, and every
+quote and figure is checked against what its tools returned. It passes 10 of 10 on a fixed evaluation
+(`tools/ask_eval.py`, about $0.03 per run), including refusing to unmask anonymized banks and declining to name
+a bank as "likely to fail next year".
+
+**On "the FDIC stepping in":** before a bank fails, the tools are supervisory: exams, MOUs, consent orders,
+Prompt Corrective Action, and marketing the bank to acquirers. Since 1991 the FDIC must choose the least
+costly resolution, and the systemic-risk exception (used in March 2023) applies only once a bank is in
+receivership.
+
 ## How it works
 
 ```
@@ -80,6 +110,11 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python src/train.py      # writes reports/RESULTS.md
 .venv/bin/pytest -q tests
 .venv/bin/python tools/build_notebook.py
+
+# dashboard + chat (Azure; see CLAUDE.md for the one-time order)
+.venv/bin/python src/score.py && .venv/bin/python src/guidance.py && .venv/bin/python src/load_sql.py
+(cd src && ../.venv/bin/python powerbi.py publish && ../.venv/bin/python powerbi.py report)
+.venv/bin/python src/agent.py create && app/deploy.sh && .venv/bin/python tools/ask_eval.py
 ```
 
 ## Limits

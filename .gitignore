@@ -6,3 +6,5 @@ models/
 private/
 *.parquet
 .ipynb_checkpoints/
+.env
+powerbi/

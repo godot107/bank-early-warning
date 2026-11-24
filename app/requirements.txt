@@ -1,0 +1,6 @@
+# Function app runtime deps only
+azure-functions
+azure-identity>=1.17
+azure-ai-agents==1.1.0
+mssql-python>=1.17
+azure-data-tables>=12.5
