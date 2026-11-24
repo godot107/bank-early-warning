@@ -181,7 +181,7 @@ def step_load(checks):
     import load_sql
     from common import connect_sql
     from sources import PROCESSED
-    load_sql.main_args([])
+    load_sql.main_args(["--no-schema"])   # schema is applied at deploy time (infra/pipeline_up.sh)
     cur = connect_sql().cursor()
     for table, f in [("ews.bank_quarter", "bank_quarter"), ("ews.flag", "flags"), ("ews.kpi", "kpi_catalog"),
                      ("ews.passage", "passages")]:

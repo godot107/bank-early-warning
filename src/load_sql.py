@@ -60,10 +60,13 @@ def calibration_frame() -> pd.DataFrame:
 
 def main_args(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--schema", action="store_true")
+    ap.add_argument("--schema", action="store_true", help="schema only")
+    ap.add_argument("--no-schema", action="store_true",
+                    help="data only (the pipeline's job identity: schema changes are a deployment step, run as the operator)")
     a = ap.parse_args(argv)
     conn = connect_sql()
-    run_script(conn, ROOT / "sql" / "001_ews.sql")
+    if not a.no_schema:
+        run_script(conn, ROOT / "sql" / "001_ews.sql")
     if a.schema:
         return
     bq = pd.read_parquet(PROCESSED / "bank_quarter.parquet")

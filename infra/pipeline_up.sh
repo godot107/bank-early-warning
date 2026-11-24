@@ -35,3 +35,5 @@ open(".env", "w").write("\n".join(lines + [f"{k}={v}" for k, v in new.items()]) 
 print("\n".join(f"{k}={v}" for k, v in new.items()))
 PY
 echo "pipelines ews_rebuild + ews_run_step deployed with the factory (Bicep)"
+.venv/bin/python src/load_sql.py --schema && echo "SQL schema ews applied (operator identity)"
+.venv/bin/python tools/run_sql.py sql/003_pipeline_access.sql
