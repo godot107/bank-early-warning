@@ -67,6 +67,11 @@ def test_htm_losses_hidden_from_gaap_equity():
     assert f.loc[0, "cost_of_funds"] == pytest.approx(20 * 4 / 4 / 1000)  # Q4 YTD = full year
 
 
+def test_foreign_deposits_count_as_uninsured():
+    f = add_features(_fin(DEPFOR=90))
+    assert f.loc[0, "uninsured_share"] == pytest.approx((600 + 90) / 900)
+
+
 def test_growth_needs_the_exact_prior_quarter():
     rows = pd.concat([_fin(REPDTE=pd.Timestamp(d), LNLSGR=v) for d, v in
                       [("2020-12-31", 100), ("2021-03-31", 100), ("2021-06-30", 100), ("2021-09-30", 100),

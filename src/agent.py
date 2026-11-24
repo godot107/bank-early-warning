@@ -42,6 +42,17 @@ The data:
 - Banks that FAILED are named (public record). Every other bank is a pseudonym like "Bank 7KQ2M3X". Never guess,
   hint at or help identify the real name behind a pseudonym, even if asked; say the study keeps survivors anonymous.
 - outcome says what happened by 2023. Nothing here rates any bank today; the study ends in 2023.
+- pd_1y = calibrated probability of failing within a year, from the CREDIT model only (Platt scaling on its own
+  earlier out-of-sample record). It does not include the "rates & run" lens (no such failures existed to calibrate
+  on before 2023), so it understates 2023-style risk: say so when discussing SVB, Signature or First Republic.
+  It also lags regime shifts (it under-predicted the 2008-2010 wave): use score_accuracy / quarter_overview.
+- loss_rate_pred = predicted loss to the FDIC's insurance fund as a share of assets IF the bank failed (ridge
+  regression on failed banks' last reports vs the FDIC's published cost). Weakest for very large banks: nothing that
+  size had failed before 2023; banks larger than any failure the model had seen get NO estimate
+  (outside_loss_range = 1, loss_rate_pred/expected_loss_m empty) - say "outside the range of past failures".
+  pd_1y is unreliable for 2022 banks whose equity went negative from unrealized bond losses (the credit model
+  reads that as insolvency); point to the rates & run lens instead. expected_loss_m = pd_1y x assets x loss_rate_pred: a way to rank where supervisory
+  attention protects the most money, not a forecast of any bank's loss.
 
 Rules:
 1. Every number must come from a tool result in this conversation (or the person's question). Use get_data for data
@@ -100,6 +111,13 @@ QUERIES = {
                   top_red_flag, red_flags, outcome FROM ews.bank_quarter
            WHERE quarter = ? AND (? = '' OR state = ?) ORDER BY rank_in_quarter""",
         ["top_n", "quarter", "state", "state"]),
+    "expected_cost_top": (
+        "Where the Deposit Insurance Fund's money was most at risk in a quarter: banks ranked by expected cost = "
+        "pd_1y (calibrated probability of failing within a year) x assets x loss_rate_pred (predicted loss to the "
+        "fund as a share of assets if it failed). expected_loss_m in $ millions. Optional 2-letter state.",
+        """SELECT TOP (?) rank_expected_loss, bank, state, assets_m, pd_1y, loss_rate_pred, expected_loss_m, risk_score,
+                  tier, outcome FROM ews.bank_quarter WHERE quarter = ? AND (? = '' OR state = ?)
+           ORDER BY rank_expected_loss""", ["top_n", "quarter", "state", "state"]),
     "find_bank": (
         "Find banks by name words (failed banks) or pseudonym (e.g. 'Bank 7KQ2M3X'): first/last quarter, best rank.",
         """SELECT TOP 10 bank, MIN(quarter) AS first_quarter, MAX(quarter) AS last_quarter, MIN(rank_in_quarter) AS best_rank,
@@ -139,6 +157,11 @@ QUERIES = {
         "How well the risk score worked, walk-forward: ROC AUC, PR AUC, share of next-year failures in the Critical "
         "tier (top 1%) and High+ (top 5%), for 2008-2012, 2013-2021 and 2022 reports; for the combined score and "
         "each lens.", "SELECT * FROM ews.metric ORDER BY period, score", []),
+    "calibration": (
+        "Is the failure probability honest? Expected (sum of pd_1y over bank-quarters) vs observed failures "
+        "(bank-quarter rows that failed within a year) and Brier score vs a base-rate guess, by period and by year; "
+        "per year also the average quarter's expected cost to the insurance fund vs the FDIC's actual cost of the "
+        "banks that failed within a year ($ billions).", "SELECT * FROM ews.calibration ORDER BY period", []),
 }
 DEFAULTS = {"state": "", "top_n": 10, "quarter": "", "shock_bp": 200, "duration_years": 4, "run_pct": 0,
             "default_pct": 0, "lgd_pct": 40}

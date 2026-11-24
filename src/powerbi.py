@@ -43,7 +43,7 @@ TABLES = {
                  driver_1, driver_2, driver_3, red_flags, top_red_flag, tier_action,
                  leverage_ratio, npl_ratio, texas_ratio, uninsured_share, unrealized_loss_equity,
                  assets_m, equity_m, tier1_m, uninsured_m, cash_m, afs_fv_m, htm_fv_m, htm_cost_m, loans_m,
-                 loss_to_critical_m FROM ews.bank_quarter""",
+                 loss_to_critical_m, pd_1y, loss_rate_pred, expected_loss_m, rank_expected_loss FROM ews.bank_quarter""",
     "flag": "SELECT bq, flag_id, severity FROM ews.flag",
     "indicator": "SELECT id, label, camels, basis, supervisor, bank AS bank_action, source_titles FROM ews.kpi",
 }
@@ -77,6 +77,10 @@ MEASURES = {
         "Critical that failed within a year": f"DIVIDE(CALCULATE(SUM({B}[failed_within_1y]), {B}[tier] = \"Critical\"), "
                                               f"CALCULATE(COUNT({B}[failed_within_1y]), {B}[tier] = \"Critical\"))",
         "Risk score": f"MAX({B}[risk_score])",
+        "Failure probability (1y)": f"MAX({B}[pd_1y])",
+        "Loss rate if failed": f"MAX({B}[loss_rate_pred])",
+        "Expected failures": f"SUM({B}[pd_1y])",
+        "Expected cost to the fund ($M)": f"SUM({B}[expected_loss_m])",
         "Defaulted loans to fail ($M)": "VAR lgd = SELECTEDVALUE(loss_given_default[pct], 40) / 100 "
                                         f"RETURN DIVIDE(SUM({B}[loss_to_critical_m]), lgd)",
         "Defaulted loans to fail (% of loans)": "VAR lgd = SELECTEDVALUE(loss_given_default[pct], 40) / 100 "
@@ -92,7 +96,9 @@ RETURN IF(HASONEVALUE({B}[bq]), IF(ratio <= 0.02, "Capital at or below 2%", IF(M
     },
     "flag": {"Flags": "COUNTROWS(flag)"},
 }
-FORMATS = {"Critical that failed within a year": "0%", "Risk score": "0.0", "Defaulted loans to fail ($M)": "\\$#,0.0",
+FORMATS = {"Failure probability (1y)": "0.0%", "Loss rate if failed": "0%", "Expected failures": "0.0",
+           "Expected cost to the fund ($M)": "\\$#,0.0",
+           "Critical that failed within a year": "0%", "Risk score": "0.0", "Defaulted loans to fail ($M)": "\\$#,0.0",
            "Defaulted loans to fail (% of loans)": "0.0%", "Scenario capital ratio": "0.0%", "Scenario loss ($M)": "\\$#,0.0",
            "Run shortfall ($M)": "\\$#,0.0", "Assets at banks below 2% ($B)": "\\$#,0.0"}
 COLUMN_FORMATS = {"leverage_ratio": "0.0%", "npl_ratio": "0.0%", "texas_ratio": "0%", "uninsured_share": "0%",
@@ -101,6 +107,9 @@ COLUMN_FORMATS = {"leverage_ratio": "0.0%", "npl_ratio": "0.0%", "texas_ratio": 
 
 # ------------------------------------------------------------------ auth + REST
 def token(resource: str) -> str:
+    if os.environ.get("PBI_USE_MANAGED_IDENTITY") == "1":   # the pipeline's container job (needs workspace access)
+        from azure.identity import DefaultAzureCredential
+        return DefaultAzureCredential().get_token(f"{resource.rstrip('/')}/.default").token
     env = dict(os.environ, AZURE_CONFIG_DIR=str(PBI_PROFILE))
     out = subprocess.run(["az", "account", "get-access-token", "--resource", resource, "--query", "accessToken", "-o", "tsv"],
                          capture_output=True, text=True, env=env)
@@ -138,6 +147,7 @@ def read_frames() -> dict[str, pd.DataFrame]:
         cols = [d[0] for d in cur.description]
         frames[t] = pd.DataFrame.from_records([tuple(r) for r in cur.fetchall()], columns=cols)
     frames[B]["rank_in_quarter"] = frames[B]["rank_in_quarter"].astype("Int64")
+    frames[B]["rank_expected_loss"] = frames[B]["rank_expected_loss"].astype("Int64")
     frames["flag"]["severity"] = frames["flag"]["severity"].astype("Int64")
     for name, (c, values, _) in PARAMS.items():
         frames[name] = pd.DataFrame({c: pd.array(values, dtype="Int64")})
@@ -324,22 +334,24 @@ def page_dashboard(chat_url: str):
         card(p, "banks", 1108, 72, (meas(B, "Banks"), "Banks reporting"), w=156, h=70),
         card(p, "critical", 16, 148, (meas(B, "Critical"), "Critical tier (riskiest 1%)"), w=200),
         card(p, "hit", 222, 148, (meas(B, "Critical that failed within a year"), "...of which failed within a year"), w=200),
-        card(p, "below2", 428, 148, (meas(B, "Below 2% under scenario"), "Scenario: capital at or below 2%"), w=200),
-        card(p, "run_fail", 634, 148, (meas(B, "Can't cover the run"), "Scenario: cannot cover the run"), w=200),
-        card(p, "assets", 840, 148, (meas(B, "Assets at banks below 2% ($B)"), "Scenario: assets at those banks ($B)"), w=210),
-        card(p, "loss", 1056, 148, (meas(B, "Scenario loss ($M)"), "Scenario: losses, all banks ($M)"), w=208),
+        card(p, "expfail", 428, 148, (meas(B, "Expected failures"), "Expected failures next year (calibrated)"), w=200),
+        card(p, "expcost", 634, 148, (meas(B, "Expected cost to the fund ($M)"), "Expected cost to the fund, $M (banks within past-failure size)"), w=210),
+        card(p, "below2", 850, 148, (meas(B, "Below 2% under scenario"), "Scenario: capital at or below 2%"), w=205),
+        card(p, "run_fail", 1061, 148, (meas(B, "Can't cover the run"), "Scenario: cannot cover the run"), w=203),
         table(p, "top5", 16, 244, 800, 222,
               {"Values": [(col(B, "rank_in_quarter"), "#"), (col(B, "bank"), "Bank"), (col(B, "state"), "St"),
                           (agg(B, "assets_m"), "Assets $M"), (meas(B, "Risk score"), "Score"), (col(B, "tier"), "Tier"),
-                          (col(B, "lens"), "Lens"), (col(B, "driver_1"), "Main reason"), (col(B, "driver_2"), "2nd reason"),
-                          (col(B, "top_red_flag"), "Worst red flag"),
+                          (col(B, "lens"), "Lens"), (meas(B, "Failure probability (1y)"), "Fail prob."),
+                          (col(B, "driver_1"), "Main reason"), (col(B, "top_red_flag"), "Worst red flag"),
                           (meas(B, "Defaulted loans to fail ($M)"), "Defaults to fail $M"), (col(B, "outcome"), "What happened")]},
               title="Top 5 banks at risk this quarter (click a row to see its red flags and actions)",
               filters=[filt_le("top5", B, "rank_in_quarter", "5L")], sort=(col(B, "rank_in_quarter"), "Ascending")),
-        visual(p, "flags", "clusteredBarChart", 822, 244, 442, 222,
-               {"Category": [(col("indicator", "label"), "Red flag")], "Y": [(meas("flag", "Flags"), "Banks")]},
-               title="Red flags among Critical and High banks", filters=[filt_in("tiers", B, "tier", ["'Critical'", "'High'"])],
-               sort=(meas("flag", "Flags"), "Descending")),
+        table(p, "cost5", 822, 244, 442, 222,
+              {"Values": [(col(B, "rank_expected_loss"), "#"), (col(B, "bank"), "Bank"),
+                          (meas(B, "Failure probability (1y)"), "Fail prob."), (meas(B, "Loss rate if failed"), "Loss if failed"),
+                          (meas(B, "Expected cost to the fund ($M)"), "Expected cost $M")]},
+              title="Where the insurance fund's money is most at risk (top 5 by expected cost)",
+              filters=[filt_le("cost5", B, "rank_expected_loss", "5L")], sort=(col(B, "rank_expected_loss"), "Ascending")),
         table(p, "actions", 16, 472, 640, 240,
               {"Values": [(col("indicator", "label"), "Red flag"), (col("indicator", "camels"), "CAMELS"), (col("indicator", "basis"), "Basis"),
                           (col("indicator", "supervisor"), "What a supervisor typically does"),

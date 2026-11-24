@@ -1,0 +1,95 @@
+{
+  "train_failures_le_2010": 345,
+  "test_failures_2011_2023": 219,
+  "zero_cost_failures_kept": [
+    "Corus Bank, N.A.",
+    "Dollar Savings Bank",
+    "First Federal Bank Of California,  A Federal Savings Bank",
+    "Guaranty Bank",
+    "Guaranty National Bank",
+    "Independent Bankers' Bank",
+    "Madisonville State Bank",
+    "Midwest Bank And Trust Company",
+    "Net First National Bank",
+    "Platinum Community Bank",
+    "Riverside National Bank Of Florida",
+    "Signature Bank",
+    "Tamalpais Bank",
+    "Tierone Bank",
+    "Washington Mutual Bank"
+  ],
+  "leave_one_year_out_train_era": {
+    "median": {
+      "n": 345,
+      "mae": 0.1278,
+      "asset_weighted_mae": 0.1824,
+      "corr": -0.159,
+      "dollar_error_total_bn": 85.55
+    },
+    "ridge": {
+      "n": 345,
+      "mae": 0.0971,
+      "asset_weighted_mae": 0.0708,
+      "corr": 0.578,
+      "dollar_error_total_bn": 3.95
+    },
+    "hgb": {
+      "n": 345,
+      "mae": 0.1022,
+      "asset_weighted_mae": 0.0768,
+      "corr": 0.504,
+      "dollar_error_total_bn": 16.96
+    }
+  },
+  "chosen": "ridge",
+  "held_out_2011_2023": {
+    "median": {
+      "n": 219,
+      "mae": 0.0872,
+      "asset_weighted_mae": 0.1556,
+      "corr": -0.0,
+      "dollar_error_total_bn": 90.44
+    },
+    "ridge": {
+      "n": 219,
+      "mae": 0.08,
+      "asset_weighted_mae": 0.0445,
+      "corr": 0.41,
+      "dollar_error_total_bn": -23.87
+    },
+    "hgb": {
+      "n": 219,
+      "mae": 0.0825,
+      "asset_weighted_mae": 0.0456,
+      "corr": 0.419,
+      "dollar_error_total_bn": -18.34
+    }
+  },
+  "examples": [
+    {
+      "bank": "Signature Bank",
+      "actual": 0.0,
+      "predicted": 0.004
+    },
+    {
+      "bank": "Silicon Valley Bank",
+      "actual": 0.09,
+      "predicted": 0.004
+    },
+    {
+      "bank": "First Republic Bank",
+      "actual": 0.073,
+      "predicted": 0.057
+    },
+    {
+      "bank": "Heartland Tri-State Bank",
+      "actual": 0.306,
+      "predicted": 0.08
+    },
+    {
+      "bank": "Citizens Bank",
+      "actual": 0.206,
+      "predicted": 0.195
+    }
+  ]
+}

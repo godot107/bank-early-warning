@@ -25,6 +25,14 @@ CREATE TABLE ews.bank_quarter (
     loss_to_undercap_m float NULL
 );
 GO
+IF COL_LENGTH('ews.bank_quarter', 'outside_loss_range') IS NULL
+    ALTER TABLE ews.bank_quarter ADD outside_loss_range int NULL;   -- 1 = larger than any failure the loss model had seen
+GO
+-- added 2026-11-24: calibrated failure probability, predicted loss rate if failed, expected cost to the DIF
+IF COL_LENGTH('ews.bank_quarter', 'pd_1y') IS NULL
+    ALTER TABLE ews.bank_quarter ADD pd_1y float NULL, loss_rate_pred float NULL, rank_expected_loss int NULL,
+                                     expected_loss_m float NULL;
+GO
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_ews_bq_quarter')
     CREATE INDEX ix_ews_bq_quarter ON ews.bank_quarter (quarter, rank_in_quarter) INCLUDE (bank, risk_score, tier);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_ews_bq_bank')
@@ -43,6 +51,10 @@ IF OBJECT_ID('ews.metric') IS NULL
 CREATE TABLE ews.metric (period nvarchar(30) NOT NULL, score nvarchar(20) NOT NULL, roc_auc float, pr_auc float,
                          recall_critical_top1pct float, recall_high_top5pct float, positives int,
                          CONSTRAINT pk_ews_metric PRIMARY KEY (period, score));
+IF OBJECT_ID('ews.calibration') IS NULL
+CREATE TABLE ews.calibration (period nvarchar(30) NOT NULL CONSTRAINT pk_ews_calibration PRIMARY KEY,
+                              expected_failure_rows float, observed_failure_rows int, brier float, brier_base_rate float,
+                              expected_cost_bn float, actual_cost_bn float);
 IF OBJECT_ID('ews.passage') IS NULL
 CREATE TABLE ews.passage (passage_id int IDENTITY CONSTRAINT pk_ews_passage PRIMARY KEY,
                           source_key nvarchar(20) NOT NULL, title nvarchar(200) NOT NULL, url nvarchar(400) NOT NULL,
@@ -54,6 +66,13 @@ IF NOT EXISTS (SELECT 1 FROM sys.fulltext_indexes WHERE object_id = OBJECT_ID('e
     CREATE FULLTEXT INDEX ON ews.passage (text LANGUAGE 1033, title LANGUAGE 1033)
         KEY INDEX pk_ews_passage ON kb_ft WITH CHANGE_TRACKING AUTO;
 GO
+-- One row per pipeline step run (Data Factory -> Container Apps job, pipeline/run_step.py)
+IF OBJECT_ID('ews.pipeline_log') IS NULL
+CREATE TABLE ews.pipeline_log (log_id int IDENTITY CONSTRAINT pk_ews_pipeline_log PRIMARY KEY,
+                               run_id nvarchar(64) NOT NULL, step nvarchar(20) NOT NULL, status nvarchar(20) NOT NULL,
+                               seconds float NULL, checks_json nvarchar(4000) NULL, error nvarchar(2000) NULL,
+                               logged_at datetime2 NOT NULL CONSTRAINT df_ews_pipeline_log DEFAULT SYSUTCDATETIME());
+GO
 -- One row per quarter: what the dashboard's header cards show.
 CREATE OR ALTER VIEW ews.v_quarter AS
 SELECT quarter, report_date, COUNT(*) AS banks,
@@ -62,6 +81,6 @@ SELECT quarter, report_date, COUNT(*) AS banks,
        SUM(CASE WHEN tier = 'Elevated' THEN 1 ELSE 0 END) AS elevated,
        SUM(CASE WHEN failed_within_1y = 1 THEN 1 ELSE 0 END) AS failed_within_1y,
        SUM(CASE WHEN tier = 'Critical' AND failed_within_1y = 1 THEN 1 ELSE 0 END) AS critical_failed_within_1y,
-       SUM(assets_m) AS assets_m
+       SUM(assets_m) AS assets_m, SUM(pd_1y) AS expected_failures, SUM(expected_loss_m) AS expected_dif_loss_m
 FROM ews.bank_quarter GROUP BY quarter, report_date;
 GO

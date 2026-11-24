@@ -28,3 +28,24 @@ SQL database (schema `ews`) and its Foundry project. The chat page has its own F
 which scales to zero, plus storage and App Insights, all tagged `project=bank-early-warning`. Sign-in is Entra ID,
 with 30 questions per person per day. `infra/down.sh` removes only this project's pieces. Measured cost: the
 10-question eval costs about $0.03, and the SQL load and Power BI push are within free tiers.
+
+## Web search: not used (decision 2026-11-24)
+
+Grounding with Bing for the chat agent was tried. Azure refused it on the free-trial subscription ("SkuNotEligible: The
+SKU G1 can only be added to pay-as-you-go subscriptions"). The owner chose to skip web search. The agent answers only
+from the study data and the guidance library, so every quote and figure stays checkable against a source. Perplexity
+was also considered and set aside: web answers are written after the failures (look-ahead) and aren't primary sources.
+
+## Orchestrated rebuild (2026-11-24)
+
+`infra/pipeline.bicep` deploys Azure Data Factory `adf-ews-*` with two pipelines. `ews_rebuild` runs the steps in
+order, and `ews_run_step` runs one step: start the Container Apps job, poll until it ends, Fail if it didn't
+succeed. It also deploys the job `job-ews-*` with one image, `pipeline/run_step.py <step>`, a user-assigned
+identity, and one automatic retry; a registry `acrews*`; a failed-run email alert; and a monthly budget filtered on
+`project=bank-early-warning`. Data lives in the blob container `pipeline` (raw/processed/reports), the pseudonym
+key in Key Vault (`ews-pseudonym-key`), and step results in `ews.pipeline_log`. The job identity can write only to
+the `ews` schema (`sql/003_pipeline_access.sql`). Tested so far: the failure path, where a gate failure stops the
+run with a readable message and logs to SQL.
+
+Costs that can't be tagged: compute for the shared `loandesk` database (free offer) and Foundry model tokens on the
+shared account. They're small, and they're attributed through `ews.pipeline_log` and the agent's per-answer cost.

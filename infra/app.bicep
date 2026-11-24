@@ -11,19 +11,13 @@ param sqlDatabase string
 param appClientId string
 @description('Agent id (empty on the first deploy; src/agent.py create writes EWS_AGENT_ID)')
 param agentId string = ''
-param ownerTag string = 'owner'
-@description('Questions per signed-in user per day (cost cap)')
-param dailyQuestions int = 30
+@description('Shared FinOps tags from config/<env>.yaml (shared/TAGGING.md)')
+param tags object
+@description('Questions per signed-in user per day (cost cap; config/<env>.yaml app.daily_questions_per_user)')
+param dailyQuestions int
 
 var suffix = take(uniqueString(resourceGroup().id, 'ews'), 6)
-var tags = {
-  project: 'bank-early-warning'
-  environment: 'dev'
-  owner: ownerTag
-  'cost-center': 'personal'
-  'managed-by': 'bicep'
-  component: 'app'
-}
+var appTags = union(tags, { component: 'app' })
 var roles = {
   azureAIUser: '53ca6127-db72-4b80-b1b0-d745d6d5456d'
   cognitiveServicesOpenAIUser: '5e0bd9bd-7b93-4f28-af87-19fc36ad61bd'
@@ -42,7 +36,7 @@ resource logs 'Microsoft.OperationalInsights/workspaces@2023-09-01' existing = {
 resource st 'Microsoft.Storage/storageAccounts@2023-05-01' = {
   name: 'stews${suffix}'
   location: location
-  tags: tags
+  tags: appTags
   kind: 'StorageV2'
   sku: { name: 'Standard_LRS' }
   properties: { allowSharedKeyAccess: false, allowBlobPublicAccess: false, minimumTlsVersion: 'TLS1_2', supportsHttpsTrafficOnly: true }
@@ -71,7 +65,7 @@ resource usage 'Microsoft.Storage/storageAccounts/tableServices/tables@2023-05-0
 resource appi 'Microsoft.Insights/components@2020-02-02' = {
   name: 'appi-ews-${suffix}'
   location: location
-  tags: tags
+  tags: appTags
   kind: 'web'
   properties: { Application_Type: 'web', WorkspaceResourceId: logs.id, RetentionInDays: 30 }
 }
@@ -79,7 +73,7 @@ resource appi 'Microsoft.Insights/components@2020-02-02' = {
 resource plan 'Microsoft.Web/serverfarms@2024-04-01' = {
   name: 'asp-ews-${suffix}'
   location: location
-  tags: tags
+  tags: appTags
   kind: 'functionapp'
   sku: { name: 'FC1', tier: 'FlexConsumption' }
   properties: { reserved: true }
@@ -88,7 +82,7 @@ resource plan 'Microsoft.Web/serverfarms@2024-04-01' = {
 resource app 'Microsoft.Web/sites@2024-04-01' = {
   name: 'func-ews-${suffix}'
   location: location
-  tags: tags
+  tags: appTags
   kind: 'functionapp,linux'
   identity: { type: 'SystemAssigned' }
   properties: {

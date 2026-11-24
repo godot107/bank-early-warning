@@ -88,6 +88,7 @@ def build() -> pd.DataFrame:
                 n += 1
         print(f"{key:12} {n:5} passages  {title[:70]}")
     df = pd.DataFrame(rows).drop_duplicates("sha").drop(columns="sha")
+    PROCESSED.mkdir(parents=True, exist_ok=True)
     df.to_parquet(PROCESSED / "passages.parquet", index=False)
     return df
 

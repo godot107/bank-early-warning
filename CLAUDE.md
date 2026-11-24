@@ -27,7 +27,23 @@ app/deploy.sh                          # chat page func-ews-* /analyst (+ smoke 
 #   -> tools/run_sql.py sql/002_app_access.sql -> app/deploy.sh.  Teardown: infra/down.sh (this project only)
 ```
 
+# Orchestrated rebuild (Azure Data Factory -> Container Apps job), config in config/*.yaml
+infra/pipeline_up.sh                   # export pipeline/adf/*.json, build+push image, deploy infra/pipeline.bicep (ADF + job + budget)
+.venv/bin/python pipeline/adf.py run [--no-publish]   # trigger ews_rebuild and follow it; `status` shows ews.pipeline_log
+EWS_LOCAL=1 .venv/bin/python pipeline/run_step.py <step>   # same steps + gates locally (fetch|validate_raw|build|validate_model|load|publish)
+
 ## Decisions / constraints
+
+- **Config is YAML**: `config/dev.yaml` (names, sizes, schedule, budget, FinOps tags -> Bicep params via
+  infra/config.py; Bicep files hold no tag literals; owner from ${OWNER_TAG}) and `config/pipeline.yaml` (steps, gates).
+- **FinOps** (shared/TAGGING.md Azure section): every resource = shared tags + component (app | pipeline | finops);
+  monthly budget `budget-bank-early-warning-dev` filtered on tag project, alerts via the RG's action group.
+- **Pipeline gates** stop a rebuild before SQL/Power BI: FDIC failed-bank-list reconciliation, quarter sizes,
+  AUC floors, loss model beats median, scope (no report after 2022-12-31), pseudonyms, SQL counts. Data Factory
+  owns order/polling/failure (Fail activity + email alert); the job retries a failed step once.
+- Models: pd_1y = Platt on the model's own last-3-years out-of-sample record (chosen on 2005-2012); loss rate =
+  ridge (chosen LOYO on <=2010); no loss estimate beyond the largest known failure; inputs clamped to training range.
+- Web search (Bing grounding) NOT used: refused on the free trial; owner chose to skip (docs/AZURE.md).
 
 - **Scope ends 2023** (docs/SCOPE.md). Never score or publish anything after 2023 data. **Name failed banks
   only.** The panel has no names, and false positives are never named.

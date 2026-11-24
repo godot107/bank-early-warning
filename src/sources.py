@@ -76,7 +76,8 @@ FIELDS = {
     "LNCON": "consumer loans",
     # funding / liquidity
     "DEP": "total deposits",
-    "DEPUNINS": "estimated uninsured deposits",
+    "DEPUNINS": "estimated uninsured deposits in DOMESTIC offices",
+    "DEPFOR": "deposits in foreign offices (not FDIC-insured; 0/blank for most banks)",
     "BRO": "brokered deposits",
     "VOLIAB": "volatile (noncore) liabilities",
     "COREDEP": "core deposits",

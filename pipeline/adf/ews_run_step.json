@@ -1,0 +1,214 @@
+{
+  "properties": {
+    "description": "Run one rebuild step (pipeline/run_step.py <step>) as a Container Apps job execution and wait for it.",
+    "parameters": {
+      "step": {
+        "type": "String"
+      },
+      "run_id": {
+        "type": "String",
+        "defaultValue": "manual"
+      },
+      "job_id": {
+        "type": "String"
+      },
+      "image": {
+        "type": "String"
+      },
+      "env_json": {
+        "type": "String"
+      },
+      "cpu": {
+        "type": "String",
+        "defaultValue": "2.0"
+      },
+      "memory": {
+        "type": "String",
+        "defaultValue": "4Gi"
+      }
+    },
+    "variables": {
+      "execution": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String",
+        "defaultValue": "Running"
+      },
+      "polled": {
+        "type": "String"
+      }
+    },
+    "activities": [
+      {
+        "name": "Start job",
+        "type": "WebActivity",
+        "policy": {
+          "timeout": "0.00:05:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 30
+        },
+        "typeProperties": {
+          "method": "POST",
+          "authentication": {
+            "type": "MSI",
+            "resource": "https://management.azure.com/"
+          },
+          "disableAsyncPattern": true,
+          "url": {
+            "value": "@concat('https://management.azure.com', pipeline().parameters.job_id, '/start?api-version=2024-03-01')",
+            "type": "Expression"
+          },
+          "body": {
+            "value": "@json(concat('{\"containers\":[{\"name\":\"pipeline\",\"image\":\"', pipeline().parameters.image, '\",\"args\":[\"', pipeline().parameters.step, '\"],\"env\":', replace(pipeline().parameters.env_json, '__RUN_ID__', pipeline().parameters.run_id), ',\"resources\":{\"cpu\":', pipeline().parameters.cpu, ',\"memory\":\"', pipeline().parameters.memory, '\"}}]}'))",
+            "type": "Expression"
+          }
+        }
+      },
+      {
+        "name": "Remember execution",
+        "type": "SetVariable",
+        "dependsOn": [
+          {
+            "activity": "Start job",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "variableName": "execution",
+          "value": {
+            "value": "@activity('Start job').output.name",
+            "type": "Expression"
+          }
+        }
+      },
+      {
+        "name": "Wait for step",
+        "type": "Until",
+        "dependsOn": [
+          {
+            "activity": "Remember execution",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@not(or(equals(variables('status'), 'Running'), or(equals(variables('status'), 'Processing'), equals(variables('status'), 'Unknown'))))",
+            "type": "Expression"
+          },
+          "timeout": "0.01:30:00",
+          "activities": [
+            {
+              "name": "Wait between polls",
+              "type": "Wait",
+              "typeProperties": {
+                "waitTimeInSeconds": 30
+              }
+            },
+            {
+              "name": "Get status",
+              "type": "WebActivity",
+              "policy": {
+                "timeout": "0.00:02:00",
+                "retry": 3,
+                "retryIntervalInSeconds": 20
+              },
+              "typeProperties": {
+                "method": "GET",
+                "authentication": {
+                  "type": "MSI",
+                  "resource": "https://management.azure.com/"
+                },
+                "url": {
+                  "value": "@concat('https://management.azure.com', pipeline().parameters.job_id, '/executions/', variables('execution'), '?api-version=2024-03-01')",
+                  "type": "Expression"
+                }
+              },
+              "dependsOn": [
+                {
+                  "activity": "Wait between polls",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Set polled",
+              "type": "SetVariable",
+              "dependsOn": [
+                {
+                  "activity": "Get status",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ],
+              "typeProperties": {
+                "variableName": "polled",
+                "value": {
+                  "value": "@coalesce(activity('Get status').output.properties.status, 'Unknown')",
+                  "type": "Expression"
+                }
+              }
+            },
+            {
+              "name": "Set status",
+              "type": "SetVariable",
+              "dependsOn": [
+                {
+                  "activity": "Set polled",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ],
+              "typeProperties": {
+                "variableName": "status",
+                "value": {
+                  "value": "@variables('polled')",
+                  "type": "Expression"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "Check step result",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "Wait for step",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@equals(variables('status'), 'Succeeded')",
+            "type": "Expression"
+          },
+          "ifFalseActivities": [
+            {
+              "name": "Fail step",
+              "type": "Fail",
+              "typeProperties": {
+                "message": {
+                  "value": "@concat('Step ', pipeline().parameters.step, ' ended ', variables('status'), ' (job execution ', variables('execution'), '). Quality gate or error: see ews.pipeline_log where run_id = ', pipeline().parameters.run_id)",
+                  "type": "Expression"
+                },
+                "errorCode": "StepFailed"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -8,9 +8,9 @@ analyst (a Foundry agent) linked from the page. Both read the same Azure SQL tab
 | Area | What it shows | Built from |
 |---|---|---|
 | Slicers | Report quarter (2005 Q1–2022 Q4) and state, plus five what-if inputs: rate rise (bp), securities duration (yrs), % of uninsured deposits that leave, % of loans that default, loss given default | `bank_quarter` columns; small disconnected parameter tables |
-| Cards | Banks reporting; banks in the Critical tier and how many of those failed within a year (blank for 2022, whose year runs past the study); under the scenario: banks at or below 2% capital, banks that can't cover the run, their assets, and total losses | DAX measures |
+| Cards | Banks reporting; banks in the Critical tier and how many of those failed within a year (blank for 2022, whose year runs past the study); expected failures next year (calibrated); expected cost to the insurance fund; under the scenario, banks at or below 2% capital and banks that can't cover the run | DAX measures |
+| Expected-cost table | Top 5 banks by expected cost to the insurance fund (where supervisory attention protects the most money) | `rank_expected_loss ≤ 5` |
 | Top 5 table | The five riskiest banks that quarter: score, tier, lens (credit or rates & run), the model's two main reasons, the worst red flag, the defaulted loans that would push the bank to the 2% line, and what happened | `rank_in_quarter ≤ 5` |
-| Red-flag bar chart | Which indicators the Critical and High banks breached | `flag` → `indicator` |
 | Remediation table | For the flags shown (click a top-5 row to focus on one bank): basis, CAMELS component, the typical supervisory step, and what the bank can do | `src/kpis.py` catalog |
 | Scenario table | The weakest banks under the chosen what-if, lowest capital first, with status and run shortfall | DAX measures |
 
@@ -22,6 +22,20 @@ analyst (a Foundry agent) linked from the page. Both read the same Azure SQL tab
   5%, Elevated = top 20%.
 - **Reasons.** The model's top 3 drivers for that bank (coefficient × standardized value, positive only), plus
   red-flag indicators (`docs/INDICATORS.md`).
+- **Failure probability (1 year).** The credit model's log-odds, converted to a probability by Platt scaling on
+  the model's *own earlier out-of-sample record*: outcomes resolved in the last 3 years (`pd_recent`). That window
+  was chosen over all-history on 2005–2012 only (Brier 0.00684 vs 0.00711). On 2013–2022 the expected
+  bank-quarter failures are 349 vs 215 observed (all-history: 635), with a similar Brier score. Scores outside
+  the calibration range are clamped. Known limits: it lags regime shifts (2008 onset under-predicted), and it
+  excludes the rates-and-run lens (no such failures existed to calibrate on), so it understates 2023-style risk.
+  It also reads 2022's negative equity from bond losses as credit insolvency.
+- **Expected cost to the insurance fund.** Failure probability × assets × predicted loss rate if the bank failed
+  (`src/severity.py`). The loss rate comes from ridge regression on failed banks' last reports against the FDIC's
+  published loss estimate. It was chosen by leave-one-year-out on ≤2010 failures. On 2011–2023 failures the
+  dollar-weighted error is 4.5% of assets, against 15.6% for the median baseline. Inputs are clamped to the
+  training range, and banks larger than any failure the model had seen get **no estimate** ("outside the range of
+  past failures"). Check against reality (average quarter, $B): 2010 5.9 vs 7.1 actual, 2011 2.8 vs 3.1,
+  2013 0.9 vs 0.7. It misses the 2007–09 onset and 2022 (SVB), both honest limits.
 - **Defaulted loans to fail.** The loss that takes Tier 1 capital to 2% of assets, ÷ loss given default. It uses
   the exact formula L = (T1 − 0.02·A) / 0.98, because a loss shrinks assets as well as capital.
 - **Scenario capital ratio.** (equity − hidden HTM losses − securities × duration × rate rise − loans × default

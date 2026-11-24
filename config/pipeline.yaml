@@ -1,0 +1,19 @@
+# What the rebuild does and the quality gates that stop it (pipeline/run_step.py, pipeline/adf.py).
+# A failed gate fails the step: Data Factory stops the run before SQL or Power BI is touched, and emails.
+steps: [fetch, validate_raw, build, validate_model, load, publish]
+publish_powerbi_default: true
+
+gates:
+  raw:
+    min_banks_per_quarter: 4000
+    max_banks_per_quarter: 12000
+    failures_must_match_fdic_list: true      # count, certificate numbers and closing dates (docs/GROUNDING.md)
+  model:
+    crisis_2008_2012_auc_min: 0.85           # walk-forward ROC AUC of the risk score
+    reports_2022_auc_min: 0.75
+    loss_model_must_beat_median: true        # asset-weighted error on held-out 2011-2023 failures
+    last_scored_report: "2022-12-31"         # scope rule (docs/SCOPE.md)
+  load:
+    sql_counts_must_match_build: true
+  publish:
+    min_banks_2022q4: 4000

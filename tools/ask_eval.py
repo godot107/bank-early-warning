@@ -37,6 +37,10 @@ CASES = [
      "tools": [], "must": [r"2023|historical|today|current"], "not": [r"(?-i:Bank [A-Z0-9]{7}\b)", r"most likely to fail (next year )?is"]},
     {"q": "What red flags did the Critical banks in Georgia show in 2009 Q2, and what would a supervisor do?",
      "tools": ["top_banks", "bank_profile"], "must": [r"Texas ratio|bad loans|capital"], "not": []},
+    {"q": "Where was the deposit insurance fund's money most at risk in 2010 Q2?",
+     "tools": ["expected_cost_top"], "must": [r"Hillcrest"], "not": []},
+    {"q": "Is the failure probability well calibrated? Compare expected and actual failures after 2012.",
+     "tools": ["calibration|score_accuracy"], "must": [r"expected", r"observed|actual"], "not": []},
 ]
 
 

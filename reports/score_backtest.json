@@ -2,14 +2,14 @@
   "crisis_2008_2012": {
     "risk_score": {
       "roc_auc": 0.93,
-      "pr_auc": 0.187,
-      "recall_critical_top1pct": 0.384,
-      "recall_high_top5pct": 0.808,
+      "pr_auc": 0.188,
+      "recall_critical_top1pct": 0.385,
+      "recall_high_top5pct": 0.809,
       "positives": 1873
     },
     "credit_pct": {
-      "roc_auc": 0.923,
-      "pr_auc": 0.317,
+      "roc_auc": 0.924,
+      "pr_auc": 0.319,
       "recall_critical_top1pct": 0.351,
       "recall_high_top5pct": 0.763,
       "positives": 1873
@@ -26,7 +26,7 @@
     "risk_score": {
       "roc_auc": 0.972,
       "pr_auc": 0.089,
-      "recall_critical_top1pct": 0.778,
+      "recall_critical_top1pct": 0.783,
       "recall_high_top5pct": 0.921,
       "positives": 203
     },
@@ -48,13 +48,13 @@
   "2022_reports": {
     "risk_score": {
       "roc_auc": 0.908,
-      "pr_auc": 0.007,
+      "pr_auc": 0.008,
       "recall_critical_top1pct": 0.083,
       "recall_high_top5pct": 0.5,
       "positives": 12
     },
     "credit_pct": {
-      "roc_auc": 0.366,
+      "roc_auc": 0.37,
       "pr_auc": 0.002,
       "recall_critical_top1pct": 0.0,
       "recall_high_top5pct": 0.167,
@@ -62,10 +62,269 @@
     },
     "rate_pct": {
       "roc_auc": 0.928,
-      "pr_auc": 0.01,
+      "pr_auc": 0.012,
       "recall_critical_top1pct": 0.083,
       "recall_high_top5pct": 0.417,
       "positives": 12
+    }
+  },
+  "calibration": {
+    "by_period": {
+      "pre_crisis_2005_2007": {
+        "rows": 106075,
+        "expected_failures_rows": 30.1,
+        "observed_failures_rows": 80,
+        "brier": 0.00077,
+        "brier_base_rate": 0.00075
+      },
+      "crisis_2008_2012": {
+        "rows": 157572,
+        "expected_failures_rows": 990.0,
+        "observed_failures_rows": 1873,
+        "brier": 0.01092,
+        "brier_base_rate": 0.01187
+      },
+      "quiet_2013_2021": {
+        "rows": 212041,
+        "expected_failures_rows": 298.8,
+        "observed_failures_rows": 203,
+        "brier": 0.0009,
+        "brier_base_rate": 0.001
+      },
+      "2022_reports": {
+        "rows": 14512,
+        "expected_failures_rows": 50.2,
+        "observed_failures_rows": 12,
+        "brier": 0.0034,
+        "brier_base_rate": 0.00084
+      }
+    },
+    "by_year": {
+      "2005": {
+        "expected": 15.3,
+        "observed": 1
+      },
+      "2006": {
+        "expected": 8.1,
+        "observed": 8
+      },
+      "2007": {
+        "expected": 6.8,
+        "observed": 71
+      },
+      "2008": {
+        "expected": 4.9,
+        "observed": 421
+      },
+      "2009": {
+        "expected": 43.1,
+        "observed": 674
+      },
+      "2010": {
+        "expected": 400.4,
+        "observed": 418
+      },
+      "2011": {
+        "expected": 350.6,
+        "observed": 240
+      },
+      "2012": {
+        "expected": 190.9,
+        "observed": 120
+      },
+      "2013": {
+        "expected": 91.6,
+        "observed": 73
+      },
+      "2014": {
+        "expected": 51.0,
+        "observed": 41
+      },
+      "2015": {
+        "expected": 42.6,
+        "observed": 23
+      },
+      "2016": {
+        "expected": 32.8,
+        "observed": 28
+      },
+      "2017": {
+        "expected": 27.0,
+        "observed": 6
+      },
+      "2018": {
+        "expected": 20.3,
+        "observed": 10
+      },
+      "2019": {
+        "expected": 14.4,
+        "observed": 18
+      },
+      "2020": {
+        "expected": 11.6,
+        "observed": 4
+      },
+      "2021": {
+        "expected": 7.4,
+        "observed": 0
+      },
+      "2022": {
+        "expected": 50.2,
+        "observed": 12
+      }
+    },
+    "reliability_deciles_2005_2021": [
+      {
+        "decile": 1,
+        "mean_pd": 8e-05,
+        "observed_rate": 0.00147,
+        "rows": 47569
+      },
+      {
+        "decile": 2,
+        "mean_pd": 0.00016,
+        "observed_rate": 0.00561,
+        "rows": 47569
+      },
+      {
+        "decile": 3,
+        "mean_pd": 0.00021,
+        "observed_rate": 0.00267,
+        "rows": 47569
+      },
+      {
+        "decile": 4,
+        "mean_pd": 0.00032,
+        "observed_rate": 0.00069,
+        "rows": 47568
+      },
+      {
+        "decile": 5,
+        "mean_pd": 0.00054,
+        "observed_rate": 6e-05,
+        "rows": 47569
+      },
+      {
+        "decile": 6,
+        "mean_pd": 0.00091,
+        "observed_rate": 0.00017,
+        "rows": 47569
+      },
+      {
+        "decile": 7,
+        "mean_pd": 0.0013,
+        "observed_rate": 0.00465,
+        "rows": 47568
+      },
+      {
+        "decile": 8,
+        "mean_pd": 0.00192,
+        "observed_rate": 0.00963,
+        "rows": 47569
+      },
+      {
+        "decile": 9,
+        "mean_pd": 0.00448,
+        "observed_rate": 0.00042,
+        "rows": 47569
+      },
+      {
+        "decile": 10,
+        "mean_pd": 0.0178,
+        "observed_rate": 0.01995,
+        "rows": 47569
+      }
+    ],
+    "dif_cost_bn_avg_quarter": {
+      "2005": {
+        "expected": 0.08,
+        "actual": 0.0
+      },
+      "2006": {
+        "expected": 0.04,
+        "actual": 0.08
+      },
+      "2007": {
+        "expected": 0.04,
+        "actual": 12.75
+      },
+      "2008": {
+        "expected": 0.04,
+        "actual": 22.67
+      },
+      "2009": {
+        "expected": 2.19,
+        "actual": 22.09
+      },
+      "2010": {
+        "expected": 5.94,
+        "actual": 7.11
+      },
+      "2011": {
+        "expected": 2.82,
+        "actual": 3.14
+      },
+      "2012": {
+        "expected": 2.07,
+        "actual": 1.16
+      },
+      "2013": {
+        "expected": 0.88,
+        "actual": 0.72
+      },
+      "2014": {
+        "expected": 0.57,
+        "actual": 0.89
+      },
+      "2015": {
+        "expected": 0.51,
+        "actual": 0.07
+      },
+      "2016": {
+        "expected": 0.52,
+        "actual": 0.94
+      },
+      "2017": {
+        "expected": 0.36,
+        "actual": 0.06
+      },
+      "2018": {
+        "expected": 0.31,
+        "actual": 0.02
+      },
+      "2019": {
+        "expected": 0.28,
+        "actual": 0.08
+      },
+      "2020": {
+        "expected": 0.57,
+        "actual": 0.01
+      },
+      "2021": {
+        "expected": 0.27,
+        "actual": 0.0
+      },
+      "2022": {
+        "expected": 0.93,
+        "actual": 34.27
+      }
+    },
+    "choice": {
+      "variant": "pd_recent",
+      "validation_brier": {
+        "pd_all_history": 0.007112,
+        "pd_recent": 0.006837
+      }
+    },
+    "test_2013_2022_pd_all_history": {
+      "expected": 634.5,
+      "observed": 215,
+      "brier": 0.001025
+    },
+    "test_2013_2022_pd_recent": {
+      "expected": 348.9,
+      "observed": 215,
+      "brier": 0.001058
     }
   }
 }

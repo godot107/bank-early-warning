@@ -100,14 +100,17 @@ def add_features(df: pd.DataFrame) -> pd.DataFrame:
     f["fhlb_share"] = _div(d["OTHBFHLB"], d["ASSET"])
     # --- rate / liquidity module ---
     f["liquid_assets"] = _div(d["CHBAL"].astype(float) + d["SCAF"] + d["SCHF"], d["ASSET"])
-    f["uninsured_share"] = _div(d["DEPUNINS"], d["DEP"])
+    # DEPUNINS covers domestic offices only; foreign-office deposits are not FDIC-insured either (docs/GROUNDING.md)
+    foreign = pd.to_numeric(d["DEPFOR"], errors="coerce").fillna(0) if "DEPFOR" in d else 0.0
+    uninsured = pd.to_numeric(d["DEPUNINS"], errors="coerce") + foreign
+    f["uninsured_share"] = _div(uninsured, d["DEP"]).clip(upper=1)
     f["securities_share"] = _div(d["SC"], d["ASSET"])
     f["unrealized_loss_assets"] = _div(htm_loss + afs_loss, d["ASSET"])
     f["unrealized_loss_equity"] = _to_capital(htm_loss + afs_loss, d["EQ"], 50)
     # GAAP equity already carries AFS losses (via AOCI); HTM losses are hidden at amortized cost.
     f["htm_adjusted_equity"] = _div(d["EQ"].astype(float) - htm_loss, d["ASSET"])
     # Could cash + securities at market value cover the uninsured deposits if they all left?
-    f["uninsured_coverage"] = _div(d["CHBAL"].astype(float) + d["SCAF"] + d["SCHF"], d["DEPUNINS"]).clip(upper=20)
+    f["uninsured_coverage"] = _div(d["CHBAL"].astype(float) + d["SCAF"] + d["SCHF"], uninsured).clip(upper=20)
     return pd.concat([d[["CERT", "REPDTE", "STALP", "ASSET"]], f], axis=1)
 
 

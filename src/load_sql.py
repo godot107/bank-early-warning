@@ -41,13 +41,27 @@ def bulk(conn, table: str, df: pd.DataFrame) -> None:
 
 def metrics_frame() -> pd.DataFrame:
     res = json.loads((REPORTS / "score_backtest.json").read_text())
-    return pd.DataFrame([{"period": p, "score": s, **m} for p, d in res.items() for s, m in d.items()])
+    return pd.DataFrame([{"period": p, "score": s, **m} for p, d in res.items() if p != "calibration"
+                         for s, m in d.items()])
 
 
-def main() -> None:
+def calibration_frame() -> pd.DataFrame:
+    """Expected (sum of calibrated probabilities) vs observed failures and DIF cost, by year and period."""
+    c = json.loads((REPORTS / "score_backtest.json").read_text())["calibration"]
+    rows = [{"period": p, "expected_failure_rows": v["expected_failures_rows"], "observed_failure_rows": v["observed_failures_rows"],
+             "brier": v["brier"], "brier_base_rate": v["brier_base_rate"], "expected_cost_bn": None, "actual_cost_bn": None}
+            for p, v in c["by_period"].items()]
+    cost = c["dif_cost_bn_avg_quarter"]
+    rows += [{"period": str(y), "expected_failure_rows": v["expected"], "observed_failure_rows": v["observed"],
+              "brier": None, "brier_base_rate": None, "expected_cost_bn": cost.get(y, cost.get(int(y), {})).get("expected"),
+              "actual_cost_bn": cost.get(y, cost.get(int(y), {})).get("actual")} for y, v in c["by_year"].items()]
+    return pd.DataFrame(rows)
+
+
+def main_args(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--schema", action="store_true")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
     conn = connect_sql()
     run_script(conn, ROOT / "sql" / "001_ews.sql")
     if a.schema:
@@ -58,7 +72,12 @@ def main() -> None:
     bulk(conn, "ews.flag", pd.read_parquet(PROCESSED / "flags.parquet")[["bq", "flag_id", "severity"]])
     bulk(conn, "ews.kpi", pd.read_parquet(PROCESSED / "kpi_catalog.parquet"))
     bulk(conn, "ews.metric", metrics_frame())
+    bulk(conn, "ews.calibration", calibration_frame())
     bulk(conn, "ews.passage", pd.read_parquet(PROCESSED / "passages.parquet")[["source_key", "title", "url", "page", "text"]])
+
+
+def main() -> None:
+    main_args()
 
 
 if __name__ == "__main__":

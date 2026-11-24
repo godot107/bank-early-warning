@@ -1,0 +1,10 @@
+.venv
+data
+models
+private
+reports
+notebooks
+powerbi
+.env
+.git
+**/__pycache__
