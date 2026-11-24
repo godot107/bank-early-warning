@@ -27,16 +27,16 @@ flagged continuously for at least 12.7 months.
 **For 2023: the 2008-style models looked in the wrong place.** On its last report before failing
 (2022Q4), the credit-trained logistic model ranked SVB **#3,746 of 4,773** banks, which put it among the
 *safer* ones. SVB had few bad loans and a reported Tier 1 leverage ratio of 8%. The risk was elsewhere:
-about $15B of unrealized losses on held-to-maturity bonds (close to its $15.5B of equity), plus 86% of
+about $15B of unrealized losses on held-to-maturity bonds (close to its $15.5B of equity), plus 94% of
 deposits uninsured and able to leave quickly.
 
 | 2022Q4 report, rank of 4,773 (1 = riskiest) | credit model | "rate + run" rule |
 |---|---|---|
-| Silicon Valley Bank | #3,746 | **#75** |
-| Signature Bank | #2,996 | #268 |
-| First Republic Bank | #3,689 | #628 |
-| Citizens Bank (Sac City, IA; failed on loan losses) | **#25** | #238 |
-| Heartland Tri-State Bank (failed amid reported fraud) | #990 | #500 |
+| Silicon Valley Bank | #3,746 | **#70** |
+| Signature Bank | #2,996 | #269 |
+| First Republic Bank | #3,689 | #630 |
+| Citizens Bank (Sac City, IA; failed on loan losses) | **#25** | #239 |
+| Heartland Tri-State Bank (failed amid reported fraud) | #990 | #503 |
 
 The rate-and-run rule multiplies unrealized securities losses (relative to equity) by the uninsured share
 of deposits. It needs no training, and it does poorly on 2008 (AUC 0.60), where the cause was bad loans.
@@ -78,6 +78,24 @@ a bank as "likely to fail next year".
 Prompt Corrective Action, and marketing the bank to acquirers. Since 1991 the FDIC must choose the least
 costly resolution, and the systemic-risk exception (used in March 2023) applies only once a bank is in
 receivership.
+
+## How much would it cost, and can we trust the probabilities?
+
+- **Failure probability (1 year).** The model's own earlier out-of-sample record calibrates it (Platt scaling on
+  outcomes resolved in the last 3 years, a window chosen on 2005–2012 only). On 2013–2022 it expected 349
+  bank-quarter failures against 215 observed. It lags regime shifts: the 2008 onset was badly under-predicted.
+- **Expected cost to the FDIC's insurance fund** = probability × assets × predicted loss rate if the bank failed.
+  The loss rate is learned from the FDIC's published cost of every failure since 2001. Banks larger than any
+  failure the model had seen get no estimate. Checked against what the FDIC actually lost (average quarter):
+  2010 $5.9B expected vs $7.1B actual, 2011 $2.8B vs $3.1B. It misses the 2007–09 onset and 2022.
+
+## Rebuilt by Azure Data Factory, with quality gates
+
+`ews_rebuild` runs fetch → validate raw → build → validate model → load SQL → publish. Each step is a Container
+Apps job execution, and any failed gate stops the run before SQL or Power BI is touched, then emails. The gates
+include reconciling every failure label with the FDIC's own failed bank list (566 of 566 match by certificate
+and date), AUC floors, the scope rule, and pseudonym checks. Infrastructure is Bicep, settings and tags come
+from `config/*.yaml`, and a monthly budget covers everything tagged `project=bank-early-warning`.
 
 ## How it works
 
