@@ -20,14 +20,32 @@ def test_every_flag_cites_known_sources_and_has_remediation():
 def test_pca_thresholds_match_the_statute_levels():
     by_id = {f["id"]: f for f in FLAGS}
     assert by_id["pca_critical"]["threshold"] == 0.02 and by_id["pca_under"]["threshold"] == 0.04
-    assert by_id["pca_not_well"]["threshold"] == 0.05
+    assert by_id["pca_not_well"]["threshold"] == 0.05 and by_id["pca_sig_under"]["threshold"] == 0.03
+    assert by_id["pca_total_rbc_under"]["threshold"] == 0.08 and by_id["pca_total_rbc_sig_under"]["threshold"] == 0.06
+    assert dict(by_id["pca_t1rbc_under"]["eras"]) == {"2001-01-01": 0.04, "2015-01-01": 0.06}
+    assert dict(by_id["pca_t1rbc_sig_under"]["eras"]) == {"2001-01-01": 0.03, "2015-01-01": 0.04}
 
 
 def test_breached_flags():
     frame = pd.DataFrame({f["metric"]: [0.0] for f in FLAGS})
+    frame["REPDTE"] = pd.Timestamp("2009-12-31")
     frame["leverage_ratio"] = 0.015
     ids = set(breached(frame)["flag_id"])
-    assert {"pca_critical", "pca_under", "pca_not_well"} <= ids
+    assert {"pca_critical", "pca_sig_under", "pca_under", "pca_not_well"} <= ids
+
+
+def test_risk_based_pca_lines_follow_the_rule_in_force():
+    """Basel III moved the Tier 1 risk-based lines on 2015-01-01 (undercapitalized 4% -> 6%, significantly 3% -> 4%);
+    CET1 didn't exist before 2015 (reported as 0), so it can't be breached then."""
+    frame = pd.DataFrame({f["metric"]: [1.0, 1.0] for f in FLAGS})
+    frame["REPDTE"] = pd.to_datetime(["2009-12-31", "2016-12-31"])
+    frame["tier1_rbc"] = 0.05          # adequately capitalized in 2009, undercapitalized in 2016
+    frame["cet1"] = [0.0, 0.10]
+    b = breached(frame)
+    hits = set(zip(b["row"], b["flag_id"]))
+    assert (1, "pca_t1rbc_under") in hits and (0, "pca_t1rbc_under") not in hits
+    assert not any(f.startswith("pca_cet1") for _, f in hits)
+    assert b.loc[b["flag_id"] == "pca_t1rbc_under", "threshold"].tolist() == [0.06]
 
 
 def test_tiers():
@@ -64,3 +82,10 @@ def test_answer_checks():
     assert all(f["verified"] for f in verify_figures("needs $3.68 million; 86.4% uninsured", ev))
     assert not all(f["verified"] for f in verify_figures("needs $5.1 million", ev))
     assert verify_quotes('it said "the plan is based on realistic assumptions"', ['(II) the plan is based on realistic assumptions, and'])[0]["verified"]
+
+
+def test_zero_risk_based_ratio_means_not_reported():
+    """CBLR banks (2020+) file 0 for risk-based ratios; that must not read as 0% capital (a PCA breach)."""
+    from score import reported_ratio
+    out = reported_ratio(pd.Series([0.0, 8.4, None]))
+    assert pd.isna(out[0]) and out[1] == 0.084 and pd.isna(out[2])

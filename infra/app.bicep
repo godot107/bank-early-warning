@@ -11,6 +11,8 @@ param sqlDatabase string
 param appClientId string
 @description('Agent id (empty on the first deploy; src/agent.py create writes EWS_AGENT_ID)')
 param agentId string = ''
+@description('Power BI report URL (https://app.powerbi.com/groups/<ws>/reports/<id>): the chat links banks to its detail page')
+param reportUrl string = ''
 @description('Shared FinOps tags from config/<env>.yaml (shared/TAGGING.md)')
 param tags object
 @description('Questions per signed-in user per day (cost cap; config/<env>.yaml app.daily_questions_per_user)')
@@ -112,6 +114,7 @@ resource app 'Microsoft.Web/sites@2024-04-01' = {
         { name: 'SQL_SERVER', value: sqlServerFqdn }
         { name: 'SQL_DATABASE', value: sqlDatabase }
         { name: 'EWS_AGENT_ID', value: agentId }
+        { name: 'EWS_REPORT_URL', value: reportUrl }
         { name: 'APP_STORAGE_ACCOUNT', value: st.name }
         { name: 'ASK_DAILY_QUESTIONS', value: string(dailyQuestions) }
         { name: 'ASK_LOG_SALT', value: uniqueString(subscription().id, resourceGroup().id, 'ews-log-pseudonym') }

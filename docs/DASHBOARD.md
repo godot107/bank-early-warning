@@ -1,7 +1,8 @@
 # Dashboard and analyst chat
 
-The dashboard is one Power BI page, **"Which banks looked most at risk, why, and what would help?"**, plus a chat
-analyst (a Foundry agent) linked from the page. Both read the same Azure SQL tables (schema `ews`).
+The dashboard is a Power BI report with two pages: **"Which banks looked most at risk, why, and what would help?"**
+and a **Bank detail** drill-down. A chat analyst (a Foundry agent) is linked from both. All of them read the same
+Azure SQL tables (schema `ews`).
 
 ## The page (top to bottom)
 
@@ -13,6 +14,18 @@ analyst (a Foundry agent) linked from the page. Both read the same Azure SQL tab
 | Top 5 table | The five riskiest banks that quarter: score, tier, lens (credit or rates & run), the model's two main reasons, the worst red flag, the defaulted loans that would push the bank to the 2% line, and what happened | `rank_in_quarter ≤ 5` |
 | Remediation table | For the flags shown (click a top-5 row to focus on one bank): basis, CAMELS component, the typical supervisory step, and what the bank can do | `src/kpis.py` catalog |
 | Scenario table | The weakest banks under the chosen what-if, lowest capital first, with status and run shortfall | DAX measures |
+| Detail links | The Top 5 and expected-cost tables have a link icon that opens the bank's detail page, filtered by URL | `bank_quarter.detail_url` (top 25 per quarter) |
+
+## The Bank detail page
+
+| Area | What it shows |
+|---|---|
+| Slicers | Bank (searchable) and quarter. A link from the chat or a Top 5 table sets both through URL filters (`bank_quarter/bank_key`, `detail_quarter/quarter`) |
+| Cards | Bank, quarter shown, outcome, risk score, tier, failure probability, Tier 1 leverage, defaulted loans that would take capital to 2% |
+| Loan book | Construction, CRE, multifamily, 1–4 family, C&I and consumer loans: balance, noncurrent, noncurrent %, annualized charge-off rate, noncurrent ÷ Tier 1 capital, worst first. Call Reports are the finest public grain; loan-level files exist only in the FDIC's confidential data room |
+| Risk score over time | Every quarter the bank reported |
+| Red flags | Each flag with the bank's value and the threshold in force on that date (the PCA risk-based lines moved in 2015), CAMELS component, supervisory step and bank action |
+| Quarter by quarter | Score, tier, rank, leverage, noncurrent loans, Texas ratio |
 
 ## Definitions
 
@@ -54,9 +67,13 @@ BankFind data. That's why the page and the chat present the study as historical 
 
 ## Chat analyst
 
-`src/agent.py` is the Foundry agent `bank-risk-analyst` (gpt-4.1-mini). It has 9 fixed read-only queries,
-including `scenario`, which runs the same math as the page in SQL, plus full-text search over 989 passages of
-guidance (`src/guidance.py`). Every quote and every figure in an answer is checked against the tool results, and
-the page shows the result. Chat history is kept server-side, so a client can't forge earlier answers
+`src/agent.py` is the Foundry agent `bank-risk-analyst` (gpt-4.1-mini). It has 12 fixed read-only queries and
+functions, plus full-text search over 1,191 passages from 20 guidance sources (`src/guidance.py`). They include:
+- `scenario`, which runs the same math as the page in SQL;
+- `remediation_plan`, which returns the flags, the loan book by type and the capital needed to reach 4% and 5%.
+
+Every bank row a tool returns carries its detail-page link (and its BankFind record if it failed), built from the
+stored key, never by the model. Every quote, figure and URL in an answer is checked against the tool results. The
+page makes only verified links clickable and offers the evidence as CSV or JSON. Chat history is kept server-side, so a client can't forge earlier answers
 (`docs/SECURITY.md`). Sign-in uses Entra ID, with a cap of 30 questions per person per day. Each answer
 costs about $0.002.

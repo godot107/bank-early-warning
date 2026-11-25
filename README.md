@@ -7,7 +7,8 @@ still worked when Silicon Valley Bank, Signature Bank and First Republic failed 
 
 > Scope: historical research only. Data ends in 2023. Only banks that actually failed are named, and
 > nothing here rates banks that are open today ([docs/SCOPE.md](docs/SCOPE.md)). Public data from the FDIC
-> and FRED; not affiliated with or endorsed by any agency.
+> and FRED; not affiliated with or endorsed by any agency. **Informational research only, not financial,
+> investment or legal advice.**
 
 ## The short answer (first pass, `reports/RESULTS.md`)
 
@@ -83,28 +84,47 @@ bank, and future failures, leak into training.
 
 ## The dashboard and the analyst chat
 
-One Power BI page answers *"Which banks looked most at risk, why, and what would help?"* for any quarter
-from 2005 to 2022 ([docs/DASHBOARD.md](docs/DASHBOARD.md)):
+A Power BI report answers *"Which banks looked most at risk, why, and what would help?"* for any quarter from 2005
+to 2022 ([docs/DASHBOARD.md](docs/DASHBOARD.md)):
 
 - **Risk score (0–100) and tier.** The score is the worse of the credit model and the rates-and-run lens.
   Tiers: Critical = riskiest 1%, High = top 5%, Elevated = top 20%. In 2008 Q4, 22% of the 176 Critical banks
   failed within a year, against a base rate of about 0.35%.
 - **Top 5 banks that quarter, with reasons.** Each row shows the model's two main drivers, the worst red flag,
   and the dollars of defaulted loans that would push the bank to the 2% capital line.
-- **Red flags and remediation.** There are 14 indicators, each tied to its basis (law, interagency guidance,
+- **Red flags and remediation.** There are 21 indicators, each tied to its basis (law, interagency guidance,
   research or rule of thumb), with the typical supervisory step and what the bank itself can do
-  ([docs/INDICATORS.md](docs/INDICATORS.md)).
+  ([docs/INDICATORS.md](docs/INDICATORS.md)). They include the whole Prompt Corrective Action (PCA) ladder:
+  leverage, Tier 1 and total risk-based capital, and CET1. Each is judged by the rule in force on the report date,
+  because the thresholds moved in 2015.
+- **Bank detail page.** For one bank: its risk score over time, every red flag with the bank's value against the
+  threshold, and its loan book by type (balance, noncurrent, charge-offs, noncurrent against Tier 1 capital). The
+  Top 5 tables and every chat answer link to it, already filtered to that bank and quarter.
 - **What-if scenarios.** You can set a rate rise, securities duration, a run by uninsured depositors, loan
   defaults and loss given default. The page then counts the banks that fall to 2% capital or can't cover the
   run, and lists the weakest. Example: at 2022 Q4, with +300 bp, a 6-year duration and 25% of uninsured
   deposits leaving, 1,334 of 4,773 banks fall to 2% or below on a market-value basis.
 
 A **chat analyst** (an Azure AI Foundry agent behind Entra sign-in) answers questions about the same data and
-the guidance behind it: the PCA statute and FDIC enforcement manual, the 2006 CRE guidance, interest-rate-risk
-guidance, the SVB and Signature reviews, and the Resolutions Handbook. It cites a source for each claim, and every
-quote and figure is checked against what its tools returned. It passes 10 of 10 on a fixed evaluation
-(`tools/ask_eval.py`, about $0.03 per run), including refusing to unmask anonymized banks and declining to name
-a bank as "likely to fail next year".
+the guidance behind it, from 20 primary sources:
+- the PCA statute, rules and FDIC manuals;
+- the grounds for closing a bank (12 U.S.C. 1821);
+- brokered-deposit and rate-cap rules;
+- the 2006 CRE guidance and interest-rate-risk guidance;
+- the SVB and Signature reviews, the Resolutions Handbook, and research.
+
+What it does:
+- **Links you can check.** Every bank it names links to that bank's Power BI detail page. Failed banks also get
+  their FDIC record.
+- **Remediation plans.** "Draft a remediation plan for Corus Bank in 2008 Q4" returns the breached flags, the loan
+  books driving them and the capital gap. It then lays out steps for now, 90 days and 12 months, each tagged
+  supervisor or bank, with sources.
+- **Hand-off.** Each answer can be downloaded with its evidence, the exact rows the tools returned, as CSV or JSON.
+- **Checks.** Every quote, figure and link is matched against those rows, and an unverified link is never
+  clickable.
+
+A fixed evaluation (`tools/ask_eval.py`, 17 questions) covers accuracy, refusing to unmask anonymized banks,
+declining to name a bank as "likely to fail", declining investment advice, and ignoring an injected link.
 
 **Security: built to assume the model will be fooled** ([docs/SECURITY.md](docs/SECURITY.md)). The analyst's
 database identity can only read, so "delete the tables" fails in SQL whatever the model says. The model picks from
@@ -158,19 +178,48 @@ FDIC BankFind API ──► src/fetch.py ──► data/raw (92 quarters, ~665k 
 
 ## Run it
 
+Locally the research is free and needs only Python. The Azure deployment adds the dashboard, the chat analyst and
+the gated rebuild. Both paths are in [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
+
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
-.venv/bin/python src/fetch.py      # ~10 min, free public API, cached
-.venv/bin/python src/panel.py
-.venv/bin/python src/train.py      # writes reports/RESULTS.md
+.venv/bin/python src/fetch.py && .venv/bin/python src/panel.py && .venv/bin/python src/train.py   # -> reports/RESULTS.md
 .venv/bin/pytest -q tests
-.venv/bin/python tools/build_notebook.py
-
-# dashboard + chat (Azure; see CLAUDE.md for the one-time order)
-.venv/bin/python src/score.py && .venv/bin/python src/guidance.py && .venv/bin/python src/load_sql.py
-(cd src && ../.venv/bin/python powerbi.py publish && ../.venv/bin/python powerbi.py report)
-.venv/bin/python src/agent.py create && app/deploy.sh && .venv/bin/python tools/ask_eval.py
 ```
+
+## Architecture
+
+![Architecture](docs/img/architecture.png)
+
+Data Factory runs a six-step rebuild in a Container Apps job. Every step has quality gates, and any failure stops the
+run before Azure SQL or Power BI change. Power BI and a Foundry chat agent read the same SQL tables. The agent uses
+fixed read-only tools, and every quote, figure and link in its answers is checked against the data. More in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the pipeline and chat diagrams, and the role of each service.
+
+## Documentation
+
+| Read this | For |
+|---|---|
+| [GETTING_STARTED.md](docs/GETTING_STARTED.md) | Running locally; deploying to Azure; costs; teardown |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Diagrams, services and identities, quality gates, the path of a chat answer |
+| [DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md) | Why each choice was made, and what it cost |
+| [LESSONS.md](docs/LESSONS.md) | Findings about failures, data surprises, engineering and AI lessons |
+| [DASHBOARD.md](docs/DASHBOARD.md) | The Power BI pages, measures and definitions |
+| [INDICATORS.md](docs/INDICATORS.md) | The 21 red flags: thresholds, legal basis, supervisory steps and bank actions |
+| [FORWARD_TEST.md](docs/FORWARD_TEST.md) → [FORWARD.md](reports/FORWARD.md) | The pre-registered 2024–2026 test and its results |
+| [SECURITY.md](docs/SECURITY.md) | Prompt injection, least privilege and answer checks |
+| [INVESTORS.md](docs/INVESTORS.md) | How failed-bank assets are sold; loss and loan-book history |
+| [SCOPE.md](docs/SCOPE.md) · [DATA_SOURCES.md](docs/DATA_SOURCES.md) · [GROUNDING.md](docs/GROUNDING.md) · [PRIOR_ART.md](docs/PRIOR_ART.md) | Rules, data, fact checks against the FDIC, related research |
+
+## For investors and acquirers
+
+When a bank fails, the FDIC sells its loans and other assets by sealed-bid auction, generally below book value.
+[docs/INVESTORS.md](docs/INVESTORS.md) explains how that works, citing the FDIC Resolutions Handbook. It also shows
+what this public data says about failed banks:
+- what their failures cost the fund, by period: median loss of 23% of assets in 2008–2012;
+- what their loan books looked like at their last report: construction loans typically about 30% noncurrent.
+
+The project's tools cover failed banks only, never open ones. Informational only, not investment advice.
 
 ## Limits
 

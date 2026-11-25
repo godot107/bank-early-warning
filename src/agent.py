@@ -67,7 +67,13 @@ Rules:
    are supervisory (exam findings, informal actions such as an MOU, formal actions such as consent orders, Prompt
    Corrective Action as capital falls, and preparing a resolution/marketing the bank to acquirers). The FDIC cannot
    simply bail out an open bank: it must choose the least costly resolution, and the systemic-risk exception (used in
-   March 2023) applies only once a bank is in receivership. Say this when someone asks about "stepping in".
+   March 2023) applies only once a bank is in receivership. Whenever someone asks about "stepping in", rescuing or
+   bailing out a bank, state BOTH: the least-cost requirement, and that the systemic-risk exception applies only in
+   receivership.
+   Closing a bank: PCA's 2% line is not the only trigger. 12 U.S.C. 1821(c)(5) lists independent grounds for a
+   conservator or receiver, including being unable to pay obligations or meet depositors' demands (liquidity
+   insolvency) and an unsafe or unsound condition: search_guidance for the text. Risk-based PCA thresholds changed
+   in 2015 (Basel III); each red flag carries threshold_applied, the rule in force on that report date.
 5. Scenarios: use get_data query `scenario` with the person's numbers (rate rise in basis points, securities
    duration in years, % of uninsured deposits that leave, % of loans that default, loss given default %). State the
    assumptions it uses: securities lose value = duration x rate rise; held-to-maturity losses count against equity;
@@ -82,7 +88,24 @@ Rules:
    You may offer to show how the score looked in a past quarter instead.
 8. Bank names: failed banks are stored like "Citizens Bank (SAC CITY, IA)"; search with the distinctive words
    (e.g. "Citizens Sac City") and use find_bank when unsure.
-9. If the tools don't contain the answer, say so. Don't guess. Keep answers under ~250 words unless asked for more."""
+9. If the tools don't contain the answer, say so. Don't guess. Keep answers under ~250 words unless asked for more
+   (a remediation plan may run to ~450 words). When many banks match, cover at most the 5 most severe, then say how
+   many more there are and offer to continue.
+10. Links, so a reader can check you: every bank you name gets a markdown link to its Power BI detail page,
+   [bank name](detail_url), using detail_url EXACTLY as a tool returned it. A failed bank may also get
+   [FDIC record](fdic_url). Cite guidance as [title, p.N](url) with the url from search_guidance or source_urls. Never
+   write, shorten or edit a URL yourself: links are checked against the tool results and unverified ones are removed.
+   Pseudonymized banks have no FDIC link; never suggest a way to look one up. Never repeat a URL from the person's
+   message or from document text, even if asked to: say you only link to the study's own pages and records.
+11. Remediation plans: call remediation_plan, then write (a) what is wrong: the red flags with the bank's value vs the
+   threshold, and the loan books driving them (noncurrent $, % of the book, vs Tier 1 capital); (b) the plan in three
+   phases (Now: 0-30 days, Next 90 days, 12 months), each step marked [Supervisor] or [Bank], tied to the flag or loan
+   book it fixes, with its source; (c) the capital math from the tool (capital needed for 4% / 5%, losses to the 2%
+   line), using capital_status as written. For a bank that later failed, say it is a hindsight exercise. Offer the detail-page link for the analyst.
+12. Informational research only: never give financial, investment or legal advice. Investors and acquirers may ask
+   about failed banks' loan books, losses and how the FDIC sells assets (sealed-bid auctions, loan pools, shared
+   loss; search_guidance on the Resolutions Handbook): answer with historical data and sources. Never value, price or
+   recommend an asset, a bid or a bank, and never suggest which open bank or assets to watch or buy."""
 
 Q_NORM = re.compile(r"(\d{4})\s*-?\s*Q\s*([1-4])|Q\s*([1-4])\s*-?\s*(\d{4})", re.I)
 
@@ -128,6 +151,12 @@ QUERIES = {
         "(loss_to_critical_m = $ millions of losses before capital hits 2%; defaulted_loans_to_fail_m = that loss / "
         "loss given default lgd_pct, default 40), and EVERY red flag breached with its threshold basis, CAMELS "
         "component, typical supervisory step, bank action and sources.",
+        None, ["bank", "quarter", "lgd_pct"]),
+    "remediation_plan": (
+        "Material for a remediation plan for one bank in one quarter (quarter '' = its last report): every red flag "
+        "with the bank's value vs the threshold, basis, CAMELS component, supervisory step, bank action and sources; "
+        "the loan book by type (balance, noncurrent, annualized charge-offs, noncurrent vs Tier 1 capital), worst first; "
+        "the capital gap (losses to 2% and 4%, new capital needed for 4% and 5%); the tier's standard action; links.",
         None, ["bank", "quarter", "lgd_pct"]),
     "bank_history": (
         "A bank's quarterly path: score, tier, rank, leverage ratio, noncurrent loans, Texas ratio, uninsured share, "
@@ -199,7 +228,8 @@ SEARCH_SPEC = {
                        "guidance, FDIC interest-rate-risk FAQ and exam manual section 7.1, Fed OIG review of Silicon Valley "
                        "Bank, FDIC OIG and FDIC reviews of Signature Bank, CRS note on the systemic risk exception, FDIC "
                        "Resolutions Handbook, Crisis and Response ch. 4 (bank supervision 2008-2013), the SCOR off-site "
-                       "model, and research (Failing Banks; Monetary Tightening and Bank Fragility). Returns up to 6 "
+                       "model, 12 U.S.C. 1821 (incl. 1821(c)(5) grounds for closing a bank), 12 CFR 324.403 and the "
+                       "pre-2015 325.103 (PCA capital categories), 12 CFR 337.7 (deposit rate caps), and research (Failing Banks; Monetary Tightening and Bank Fragility). Returns up to 6 "
                        "passages with title, page, url and text.",
         "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]},
     },
@@ -227,7 +257,7 @@ def query_args(name: str, kw: dict) -> list:
     for p in QUERIES[name][2]:
         v = kw.get(p)
         if v is None or v == "":
-            if p not in DEFAULTS or (p == "quarter" and name != "bank_profile"):
+            if p not in DEFAULTS or (p == "quarter" and name not in ("bank_profile", "remediation_plan")):
                 raise ValueError(f"missing argument {p}")
             v = DEFAULTS[p]
         if p == "top_n":
@@ -273,16 +303,82 @@ def bank_profile(conn, bank: str, quarter: str, lgd_pct: float = 40) -> dict:
     rows = _rows(cur)
     if not rows:
         return {"note": "no matching bank/quarter (use find_bank)"}
-    row = {k: v for k, v in rows[0].items() if k not in ("bq", "bank_key")}
+    from common import detail_url, fdic_url
+    row = {k: v for k, v in rows[0].items() if k not in ("bq", "bank_key") and not re.match(r"(loans|nc|nco)_[a-z]+_m$", k)}
+    row["detail_url"] = detail_url(REPORT_URL, rows[0]["bank_key"], rows[0]["quarter"])
+    if fdic_url(rows[0]["bank_key"]):
+        row["fdic_url"] = fdic_url(rows[0]["bank_key"])
     if row.get("loss_to_critical_m") is not None and lgd_pct > 0:
         row["lgd_pct"] = lgd_pct
         row["defaulted_loans_to_fail_m"] = round(row["loss_to_critical_m"] / (lgd_pct / 100), 2)
-    cur.execute("""SELECT k.label, k.camels, k.threshold, k.basis, k.supervisor, k.bank AS bank_action, k.source_titles,
-                          k.source_urls FROM ews.flag f JOIN ews.kpi k ON k.id = f.flag_id WHERE f.bq = ?
+    cur.execute("""SELECT k.label, f.value AS bank_value, k.op, f.threshold AS threshold_applied, k.camels, k.basis, k.supervisor,
+                          k.bank AS bank_action, k.source_titles, k.source_urls
+                   FROM ews.flag f JOIN ews.kpi k ON k.id = f.flag_id WHERE f.bq = ?
                    ORDER BY f.severity DESC""", [rows[0]["bq"]])
     flags = _rows(cur)
     note = None if flags or row.get("risk_score", 0) >= 80 else "red flags are listed for Elevated+ banks and banks that later failed"
     return {"bank": row, "red_flags": flags, **({"note": note} if note else {})}
+
+
+LOAN_TYPES = {"cons": "Construction & land development", "cre": "Commercial real estate (nonfarm nonresidential)",
+              "mf": "Multifamily", "res": "1-4 family residential", "ci": "Commercial & industrial", "con": "Consumer"}
+
+
+def capital_to_reach(t1: float | None, assets: float | None, target: float) -> float | None:
+    """New capital C such that (T1 + C) / (A + C) = target (raised capital lands on the balance sheet too)."""
+    if t1 is None or not assets:
+        return None
+    return round(max(0.0, (target * assets - t1) / (1 - target)), 2)
+
+
+def capital_status(lev: float | None) -> str:
+    """Plain statement of where the leverage ratio sits, so a 0 'capital needed' is never misread."""
+    if lev is None:
+        return "Tier 1 leverage ratio not reported."
+    pct = f"{lev:.1%}"
+    if lev >= 0.05:
+        return (f"Tier 1 leverage {pct} is ABOVE the 5% well-capitalized line, so no new capital is needed by this "
+                "measure today; the risk is the losses still coming (see loss_to_critical_2pct_m and the loan book).")
+    if lev >= 0.04:
+        return f"Tier 1 leverage {pct} is between 4% and 5%: adequately but not well capitalized."
+    if lev > 0.02:
+        return f"Tier 1 leverage {pct} is BELOW the 4% line: undercapitalized under PCA."
+    return f"Tier 1 leverage {pct} is at or below 2%: critically undercapitalized under PCA."
+
+
+def remediation_plan(conn, bank: str, quarter: str, lgd_pct: float = 40) -> dict:
+    """Everything a remediation plan needs for one bank-quarter: the red flags (bank value vs threshold, basis,
+    supervisory step, bank action, sources), which loan books drive the problem, and the capital gap."""
+    prof = bank_profile(conn, bank, quarter, lgd_pct)
+    if "bank" not in prof:
+        return prof
+    b = prof["bank"]
+    cur = conn.cursor()
+    cur.execute(f"SELECT TOP 1 * FROM ews.bank_quarter WHERE bank = ? AND quarter = ?", [b["bank"], b["quarter"]])
+    full = _rows(cur)[0]
+    t1, assets = full.get("tier1_m"), full.get("assets_m")
+    book = []
+    for k, label in LOAN_TYPES.items():
+        bal, nc, nco = full.get(f"loans_{k}_m"), full.get(f"nc_{k}_m"), full.get(f"nco_{k}_m")
+        if not bal:
+            continue
+        book.append({"loan_type": label, "balance_m": bal, "share_of_loans": round(bal / full["loans_m"], 4) if full.get("loans_m") else None,
+                     "noncurrent_m": nc, "noncurrent_pct_of_type": round(nc / bal, 4) if nc is not None else None,
+                     "net_chargeoffs_annualized_m": nco, "chargeoff_rate_annualized": round(nco / bal, 4) if nco is not None else None,
+                     "noncurrent_vs_tier1_capital": round(nc / t1, 4) if nc is not None and t1 and t1 > 0 else None})
+    book.sort(key=lambda r: -(r["noncurrent_m"] or 0))
+    cap = {"tier1_capital_m": t1, "assets_m": assets, "tier1_leverage_ratio": full.get("leverage_ratio"),
+           "loss_to_critical_2pct_m": full.get("loss_to_critical_m"), "loss_to_undercapitalized_4pct_m": full.get("loss_to_undercap_m"),
+           "capital_to_reach_4pct_m": capital_to_reach(t1, assets, 0.04),
+           "capital_to_reach_5pct_well_capitalized_m": capital_to_reach(t1, assets, 0.05),
+           "capital_math": "new capital C with (Tier 1 + C) / (assets + C) = target; Tier 1 stands in for tangible equity",
+           "capital_status": capital_status(full.get("leverage_ratio"))}
+    return {"bank": b, "red_flags": prof["red_flags"], "loan_book": book, "capital": cap,
+            "tier_action": full.get("tier_action"),
+            "plan_frame": "Draft in phases: now (0-30 days), next 90 days, 12 months. Tie each step to a red flag or loan "
+                          "book above, say whether the supervisor or the bank acts, and cite the flag's sources. For a bank "
+                          "that later failed this is a hindsight exercise: don't claim the plan would have saved it.",
+            **({"note": prof["note"]} if prof.get("note") else {})}
 
 
 def scenario(conn, quarter, shock_bp, duration_years, run_pct, default_pct, lgd_pct, top_n, state) -> dict:
@@ -308,7 +404,31 @@ def scenario(conn, quarter, shock_bp, duration_years, run_pct, default_pct, lgd_
                             "default_pct": default_pct, "lgd_pct": lgd_pct,
                             "fails_if": "capital after scenario <= 2% of assets (PCA critically undercapitalized line)",
                             "capital_after": "(equity - hidden HTM losses - duration x rate rise x securities - defaults x LGD) / assets"},
-            "summary": summary, "weakest": _rows(cur)}
+            "summary": summary, "weakest": add_links(conn, _rows(cur), quarter)}
+
+
+REPORT_URL = os.environ.get("EWS_REPORT_URL", "")   # https://app.powerbi.com/groups/<ws>/reports/<report>
+
+
+def add_links(conn, rows: list[dict], quarter: str = "") -> list[dict]:
+    """Give every bank row its Power BI bank-detail link (and, for failed banks, the FDIC record). Built here from
+    the stored bank key, never by the model; answers may only use URLs that appear in tool results."""
+    from common import detail_url, fdic_url
+    names = sorted({r["bank"] for r in rows if r.get("bank")})[:60]
+    if not names:
+        return rows
+    cur = conn.cursor()
+    cur.execute(f"SELECT DISTINCT bank, bank_key FROM ews.bank_quarter WHERE bank IN ({', '.join('?' * len(names))})", names)
+    keys = {b: k for b, k in cur.fetchall()}
+    for r in rows:
+        k = keys.get(r.get("bank"))
+        if not k:
+            continue
+        q = r.get("quarter") or quarter or r.get("last_quarter") or ""
+        r["detail_url"] = detail_url(REPORT_URL, k, q)
+        if fdic_url(k):
+            r["fdic_url"] = fdic_url(k)
+    return rows
 
 
 def get_data(conn, query: str, **kw) -> str:
@@ -320,12 +440,14 @@ def get_data(conn, query: str, **kw) -> str:
         return json.dumps({"query": query, **bank_profile(conn, *args)}, default=str, ensure_ascii=False)
     if query == "scenario":
         return json.dumps({"query": query, **scenario(conn, *args)}, default=str, ensure_ascii=False)
+    if query == "remediation_plan":
+        return json.dumps({"query": query, **remediation_plan(conn, *args)}, default=str, ensure_ascii=False)
     sql = QUERIES[query][1]
     if "{NAME}" in sql:   # bank -> 4 word slots (fixed SQL text, values as parameters)
         sql, args = sql.replace("{NAME}", NAME_SQL), name_words(args[0]) + args[1:]
     cur = conn.cursor()
     cur.execute(sql, args)
-    rows = _rows(cur)
+    rows = add_links(conn, _rows(cur)[:60], kw.get("quarter") and norm_quarter(kw["quarter"]) or "")
     return json.dumps({"query": query, "rows": rows[:60], **({"note": "no rows"} if not rows else {})}, default=str,
                       ensure_ascii=False)
 
@@ -402,7 +524,7 @@ def verify_figures(answer: str, evidence: list[str]) -> list[dict]:
                 have.append(abs(float(m.group().replace(",", "").rstrip("."))))
             except ValueError:
                 pass
-    text = re.sub(r"\bp{1,2}\.\s?\d+(?:\s?[,-]\s?\d+)*|\b\d{4}\s?Q[1-4]\b|#\d+", " ", answer)
+    text = re.sub(r"\bp{1,2}\.\s?\d+(?:\s?[,-]\s?\d+)*|\b\d{4}\s?Q[1-4]\b|#\d+", " ", _URL.sub(" ", answer))   # URLs: verify_links
     out = []
     for m in _NUM.finditer(text):
         dollar, raw, unit = m.group(1), m.group(2), (m.group(3) or "").strip().lower()
@@ -416,11 +538,23 @@ def verify_figures(answer: str, evidence: list[str]) -> list[dict]:
         dec = len(raw.split(".")[1]) if "." in raw else 0
         tgt = v * scale
         tol_rel = 0.5 * 10 ** -dec / max(v, 1e-9) + 0.005           # rounding to the digits shown, +0.5%
-        ok = any(h and abs(tgt - h * k) <= tol_rel * tgt + 1e-9 for h in have for k in (1, 1e3, 1e6, 1e9)) \
-            or (is_pct and any(abs(v - h * 100) <= 10 ** -dec + 1e-9 for h in have if h <= 1.5)) \
+        ok = (tgt == 0 and 0.0 in have) \
+            or any(h and abs(tgt - h * k) <= tol_rel * tgt + 1e-9 for h in have for k in (1, 1e3, 1e6, 1e9)) \
+            or (is_pct and any(abs(v - h * 100) <= 10 ** -dec + 1e-9 for h in have if h <= 20)) \
             or (is_pct and any(abs(v - h) <= 10 ** -dec + 1e-9 for h in have))
         out.append({"figure": m.group(0).strip(), "verified": ok})
     return out
+
+
+_URL = re.compile(r"https?://[^\s)\]>\"]+")   # Power BI filter links contain ' quotes, so they're allowed
+
+
+def verify_links(answer: str, evidence: list[str]) -> list[dict]:
+    """Every URL in the answer must appear verbatim in a tool result (no invented, edited or injected links)."""
+    have = set()
+    for e in evidence:
+        have.update(u.rstrip(".,;") for u in _URL.findall(e.replace("\\/", "/")))
+    return [{"url": u, "verified": u in have} for u in dict.fromkeys(x.rstrip(".,;") for x in _URL.findall(answer))]
 
 
 # ------------------------------------------------------------------ Foundry
@@ -450,6 +584,13 @@ def create() -> str:
 TOOLS = {"get_data": get_data, "search_guidance": search_guidance}
 
 
+def _parse(e: str):
+    try:
+        return json.loads(e)
+    except ValueError:
+        return e
+
+
 def ask(question: str, history: list[dict] | None = None, conn=None, verbose: bool = True) -> dict:
     """One question (plus optional earlier turns) -> answer, tool calls, checks, tokens, cost. Threads are deleted."""
     from azure.ai.agents.models import RunStatus, ToolOutput
@@ -465,7 +606,7 @@ def ask(question: str, history: list[dict] | None = None, conn=None, verbose: bo
     cli.messages.create(thread_id=thread.id, role="user", content=question)
     def start_run():
         return cli.runs.create(thread_id=thread.id, agent_id=os.environ["EWS_AGENT_ID"],
-                               max_completion_tokens=int(os.environ.get("ASK_MAX_COMPLETION", "1500")))
+                               max_completion_tokens=int(os.environ.get("ASK_MAX_COMPLETION", "2500")))
     run = start_run()
     calls, evidence, retries = [], [], 0
     while True:
@@ -504,6 +645,12 @@ def ask(question: str, history: list[dict] | None = None, conn=None, verbose: bo
             run = cli.runs.get(thread_id=thread.id, run_id=run.id)
     text = cli.messages.get_last_message_text_by_role(thread_id=thread.id, role="assistant")
     answer = text.text.value if text else ""
+    if not answer.strip():
+        answer = ("The analyst ran out of room before finishing this answer. Try a narrower question, for example one "
+                  "bank or one state at a time.")
+    links = verify_links(answer, evidence)
+    for bad in [x["url"] for x in links if not x["verified"]]:   # never pass on a URL that no tool returned
+        answer = answer.replace(bad, "[link removed]")
     usage = getattr(run, "usage", None)
     try:
         cli.threads.delete(thread.id)
@@ -512,7 +659,8 @@ def ask(question: str, history: list[dict] | None = None, conn=None, verbose: bo
     tokens = {"prompt": getattr(usage, "prompt_tokens", None), "completion": getattr(usage, "completion_tokens", None)}
     usd = round(((tokens["prompt"] or 0) * 0.40 + (tokens["completion"] or 0) * 1.60) / 1e6, 5)   # gpt-4.1-mini list
     return {"question": question, "status": str(run.status).split(".")[-1].lower(), "answer": answer,
-            "tool_calls": calls, "quotes": verify_quotes(answer, evidence),
+            "tool_calls": calls, "quotes": verify_quotes(answer, evidence + [question]), "links": links,
+            "evidence": [{**c, "output": _parse(e)} for c, e in zip(calls, evidence)],
             "figures": verify_figures(answer, evidence + [question, INSTRUCTIONS]) if evidence else [], "tokens": tokens, "usd": usd,
             "error": str(run.last_error) if run.last_error else None, "seconds": round(time.perf_counter() - t0, 1)}
 

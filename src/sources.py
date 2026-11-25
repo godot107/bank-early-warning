@@ -62,6 +62,8 @@ FIELDS = {
     "EQ": "total bank equity capital (GAAP; includes AOCI, so AFS securities losses are already in it)",
     "RBC1AAJ": "Tier 1 leverage ratio, PCA (%) (regulatory; most banks exclude AOCI)",
     "IDT1RWAJR": "Tier 1 risk-based capital ratio (%)",
+    "RBCRWAJ": "total risk-based capital ratio, PCA (%)",
+    "IDT1CER": "common equity Tier 1 (CET1) ratio (%); reported from 2015 (Basel III), 0 before",
     # asset quality
     "LNLSGR": "gross loans and leases",
     "LNLSNET": "net loans and leases",
@@ -82,6 +84,20 @@ FIELDS = {
     "LNRERES": "1-4 family residential loans",
     "LNCI": "commercial and industrial loans",
     "LNCON": "consumer loans",
+    # loan book by type (bank-detail drill-down): noncurrent balances and net charge-offs (charge-offs are
+    # year to date: annualize by quarter). Field names checked against the API dictionary (risview_properties.yaml).
+    "NCRECONS": "noncurrent construction & land development loans",
+    "NCRENRES": "noncurrent nonfarm nonresidential RE loans",
+    "NCREMULT": "noncurrent multifamily RE loans",
+    "NCRERES": "noncurrent 1-4 family RE loans",
+    "NCCI": "noncurrent C&I loans",
+    "NCCON": "noncurrent consumer loans",
+    "NTRECONS": "net charge-offs, construction RE (YTD)",
+    "NTRENRES": "net charge-offs, nonfarm nonresidential RE (YTD)",
+    "NTREMULT": "net charge-offs, multifamily RE (YTD)",
+    "NTRERES": "net charge-offs, 1-4 family RE (YTD)",
+    "NTCI": "net charge-offs, C&I (YTD)",
+    "NTCON": "net charge-offs, consumer (YTD)",
     # funding / liquidity
     "DEP": "total deposits",
     "DEPUNINS": "estimated uninsured deposits in DOMESTIC offices",

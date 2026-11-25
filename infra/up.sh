@@ -11,7 +11,7 @@ FOUNDRY=$(az cognitiveservices account list -g "$RG" --query "[?kind=='AIService
 LOGWS=$(az monitor log-analytics workspace list -g "$RG" --query "[0].name" -o tsv)
 CFG=$(mktemp); .venv/bin/python infra/config.py params app > "$CFG"     # tags + sizes from config/dev.yaml
 PARAMS=(@"$CFG" foundryName="$FOUNDRY" logWorkspaceName="$LOGWS" sqlServerFqdn="$SQL_SERVER" sqlDatabase="$SQL_DATABASE"
-        appClientId="$EWS_CLIENT_ID" agentId="${EWS_AGENT_ID:-}")
+        appClientId="$EWS_CLIENT_ID" agentId="${EWS_AGENT_ID:-}" reportUrl="${EWS_REPORT_URL:-}")
 if [[ "${1:-}" == "--what-if" ]]; then
   az deployment group what-if -g "$RG" -n ews-app -f infra/app.bicep -p "${PARAMS[@]}"; exit 0
 fi

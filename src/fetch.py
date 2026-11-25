@@ -57,7 +57,9 @@ def _paged(url: str, filters: str, fields: str, sort_by: str) -> pd.DataFrame:
 def fetch_quarter(q: date, force: bool = False) -> pd.DataFrame | None:
     out = RAW / "financials" / f"{q:%Y%m%d}.parquet"
     if out.exists() and not force:
-        return None
+        import pyarrow.parquet as pq
+        if set(FIELDS) <= set(pq.read_schema(out).names):
+            return None                     # cached and complete; a file missing newly added fields is re-fetched
     df = _paged(URLS["financials"], f"REPDTE:{q:%Y%m%d}", ",".join(FIELDS), "CERT")
     missing = set(FIELDS) - set(df.columns)
     if missing:

@@ -9,3 +9,6 @@ private/
 .env
 powerbi/*
 !powerbi/base/
+
+# deployment-specific values never go in git
+pipeline/.container_env.json

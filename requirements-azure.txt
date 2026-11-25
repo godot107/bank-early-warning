@@ -1,0 +1,3 @@
+# Everything needed to run the Azure parts from a workstation: SQL load, Power BI publish, agent, eval, pipeline.
+-r pipeline/requirements.txt
+azure-ai-agents==1.1.0

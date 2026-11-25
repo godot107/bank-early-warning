@@ -72,7 +72,7 @@ def main_args(argv: list[str] | None = None) -> None:
     bq = pd.read_parquet(PROCESSED / "bank_quarter.parquet")
     bq["report_date"] = pd.to_datetime(bq["report_date"]).dt.date
     bulk(conn, "ews.bank_quarter", bq)
-    bulk(conn, "ews.flag", pd.read_parquet(PROCESSED / "flags.parquet")[["bq", "flag_id", "severity"]])
+    bulk(conn, "ews.flag", pd.read_parquet(PROCESSED / "flags.parquet")[["bq", "flag_id", "severity", "value", "threshold"]])
     bulk(conn, "ews.kpi", pd.read_parquet(PROCESSED / "kpi_catalog.parquet"))
     bulk(conn, "ews.metric", metrics_frame())
     bulk(conn, "ews.calibration", calibration_frame())

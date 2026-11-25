@@ -33,6 +33,16 @@ IF COL_LENGTH('ews.bank_quarter', 'pd_1y') IS NULL
     ALTER TABLE ews.bank_quarter ADD pd_1y float NULL, loss_rate_pred float NULL, rank_expected_loss int NULL,
                                      expected_loss_m float NULL;
 GO
+-- added 2026-11-25: loan book by type for the bank-detail page and remediation_plan ($ millions; nco = annualized)
+IF COL_LENGTH('ews.bank_quarter', 'nc_cons_m') IS NULL
+    ALTER TABLE ews.bank_quarter ADD loans_cons_m float NULL, nc_cons_m float NULL, nco_cons_m float NULL, loans_cre_m float NULL, nc_cre_m float NULL, nco_cre_m float NULL, loans_mf_m float NULL, nc_mf_m float NULL, nco_mf_m float NULL, loans_res_m float NULL, nc_res_m float NULL, nco_res_m float NULL, loans_ci_m float NULL, nc_ci_m float NULL, nco_ci_m float NULL, loans_con_m float NULL, nc_con_m float NULL, nco_con_m float NULL;
+GO
+IF COL_LENGTH('ews.flag', 'value') IS NULL
+    ALTER TABLE ews.flag ADD value float NULL;   -- the bank's value of the indicator's metric (vs kpi.threshold)
+GO
+IF COL_LENGTH('ews.flag', 'threshold') IS NULL
+    ALTER TABLE ews.flag ADD threshold float NULL;   -- threshold in force on the report date (PCA rules changed in 2015)
+GO
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_ews_bq_quarter')
     CREATE INDEX ix_ews_bq_quarter ON ews.bank_quarter (quarter, rank_in_quarter) INCLUDE (bank, risk_score, tier);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_ews_bq_bank')

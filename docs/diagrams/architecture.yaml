@@ -1,0 +1,34 @@
+width: 1300
+groups:
+  - {rows: [1, 3], label: "Azure · one resource group · Bicep + YAML config · Entra ID + managed identities, no keys · FinOps tags + budget"}
+rows:
+  - - {id: fdic, icon: web, title: "FDIC BankFind API", sub: "Call Reports · failures", x: 0.12}
+    - {id: list, icon: doc, title: "FDIC failed bank list", sub: "566 of 566 labels match", x: 0.37}
+    - {id: docs, icon: doc, title: "Guidance library", sub: "law · CFR · reviews", x: 0.62}
+    - {id: user, icon: users, title: "Researchers", sub: "supervisors · investors · public", x: 0.87}
+  - - {id: adf, icon: datafactory, title: "Data Factory", sub: "order · polling · gates · Fail", x: 0.12}
+    - {id: job, icon: containerapps, title: "Container Apps job", sub: "Python steps, one per run", x: 0.37}
+    - {id: acr, icon: acr, title: "Container Registry", sub: "image pinned to git sha", x: 0.62}
+    - {id: func, icon: functions, title: "Function App", sub: "chat page · 30 questions/day", x: 0.87}
+  - - {id: blob, icon: blob, title: "Blob Storage", sub: "raw + processed cache", x: 0.12}
+    - {id: sql, icon: azuresql, title: "Azure SQL · schema ews", sub: "495k bank-quarters · passages", x: 0.37}
+    - {id: agent, icon: foundry, title: "Foundry agent", sub: "gpt-4.1-mini · fixed tools", x: 0.62}
+    - {id: tbl, icon: tablestorage, title: "Table Storage", sub: "usage cap · chat history", x: 0.87}
+  - - {id: kv, icon: keyvault, title: "Key Vault", sub: "pseudonym key", x: 0.12}
+    - {id: pbi, icon: powerbi, title: "Power BI", sub: "dashboard + bank detail", x: 0.37}
+    - {id: mon, icon: azuremonitor, title: "Monitor alert", sub: "failed pipeline run → email", x: 0.62}
+    - {id: cost, icon: "badge:$", title: "Budget", sub: "$15/mo on tag project", x: 0.87}
+edges:
+  - [fdic, adf]
+  - [list, job]
+  - [docs, job]
+  - [adf, job, "start + poll"]
+  - {from: acr, to: job, dashed: true, label: "image"}
+  - [user, func]
+  - [job, blob]
+  - [job, sql, "bulk load"]
+  - [func, agent]
+  - [func, tbl]
+  - {from: agent, to: sql, label: "SELECT only"}
+  - [sql, pbi, "publish"]
+  - {from: kv, to: job, dashed: true}

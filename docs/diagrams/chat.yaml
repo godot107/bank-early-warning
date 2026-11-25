@@ -1,0 +1,23 @@
+width: 1300
+groups:
+  - {rows: [1, 3], label: "The model never writes SQL or URLs · read-only identity · quotes, figures and links checked before display"}
+rows:
+  - - {id: user, icon: user, title: "Analyst", sub: "asks a question", x: 0.12}
+    - {id: page, icon: web, title: "Chat page", sub: "verified links · evidence CSV/JSON", x: 0.42}
+    - {id: out, icon: [powerbi, web], title: "Links out", sub: "Power BI bank detail · FDIC record", x: 0.78}
+  - - {id: func, icon: functions, title: "Function App", sub: "Entra sign-in · 30/day", x: 0.12}
+    - {id: hist, icon: tablestorage, title: "Conversation store", sub: "server-side history", x: 0.42}
+  - - {id: agent, icon: foundry, title: "Foundry agent", sub: "gpt-4.1-mini · 12 rules", x: 0.12}
+    - {id: tools, icon: python, title: "Fixed tools", sub: "12 queries · plan · guidance", x: 0.42}
+    - {id: check, icon: "badge:CHECK", title: "Answer checks", sub: "quotes · figures · links", x: 0.78}
+  - - {id: sql, icon: azuresql, title: "Azure SQL", sub: "SELECT on ews only", x: 0.42}
+edges:
+  - [user, page]
+  - {from: page, to: out, dashed: true}
+  - [page, func]
+  - {from: func, to: hist, both: true}
+  - [func, agent]
+  - [agent, tools, "tool calls"]
+  - [tools, sql, "parameters"]
+  - [tools, check, "evidence"]
+  - {from: check, to: page, dashed: true, label: "answer + checks"}

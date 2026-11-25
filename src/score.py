@@ -39,6 +39,10 @@ CALIB_FIRST_YEAR = 2003
 CALIB_RECENT_YEARS = 3       # "recent" calibration variant: outcomes resolved in the last 3 years only
 
 CHOICE: dict = {}
+# loan book by type (bank-detail page + remediation_plan): balance, noncurrent, net charge-offs (YTD, annualized here)
+LOAN_TYPES = {"cons": ("LNRECONS", "NCRECONS", "NTRECONS"), "cre": ("LNRENRES", "NCRENRES", "NTRENRES"),
+              "mf": ("LNREMULT", "NCREMULT", "NTREMULT"), "res": ("LNRERES", "NCRERES", "NTRERES"),
+              "ci": ("LNCI", "NCCI", "NTCI"), "con": ("LNCON", "NCCON", "NTCON")}
 
 LABELS = {
     "log_assets": "Size", "equity_ratio": "Low equity", "leverage_ratio": "Low regulatory capital",
@@ -116,6 +120,11 @@ def walk_forward_scores(panel: pd.DataFrame) -> pd.DataFrame:
     return pd.concat(out)
 
 
+def reported_ratio(pct: pd.Series) -> pd.Series:
+    """Call Report percent -> fraction, with 0 (not reported: CBLR electors, pre-2015 CET1) as missing."""
+    return (pct / 100).where(pct != 0)
+
+
 def risk_columns(panel: pd.DataFrame) -> pd.DataFrame:
     """Risk score (in place): the worse of two within-quarter percentiles, credit model and rates-and-run lens.
     Shared by the dashboard (build) and the forward test (src/forward.py)."""
@@ -140,8 +149,9 @@ def build() -> dict:
     panel = panel.join(sc, how="left")
 
     fin = load_financials()
-    raw_cols = ["EQ", "RBC1AAJ", "LNLSGR", "LNATRES", "NCLNLS", "LNRECONS", "LNRENRES", "LNREMULT", "DEP",
-                "DEPUNINS", "DEPFOR", "CHBAL", "SCAA", "SCAF", "SCHA", "SCHF"]
+    raw_cols = ["EQ", "RBC1AAJ", "IDT1RWAJR", "RBCRWAJ", "IDT1CER", "LNLSGR", "LNATRES", "NCLNLS", "LNRECONS", "LNRENRES", "LNREMULT", "DEP",
+                "DEPUNINS", "DEPFOR", "CHBAL", "SCAA", "SCAF", "SCHA", "SCHF", "LNRERES", "LNCI", "LNCON",
+                *[c for t in LOAN_TYPES.values() for c in t[1:]]]
     panel = panel.merge(fin[["CERT", "REPDTE", *raw_cols]], on=["CERT", "REPDTE"], how="left")
     for c in ["SCAA", "SCAF", "SCHA", "SCHF", "DEPFOR"]:
         panel[c] = pd.to_numeric(panel[c], errors="coerce").fillna(0.0)
@@ -150,6 +160,12 @@ def build() -> dict:
     num = lambda c: pd.to_numeric(panel[c], errors="coerce").astype(float)  # noqa: E731
     capital = num("EQ") + num("LNATRES")
     cre = num("LNRECONS") + num("LNRENRES") + num("LNREMULT")
+    # risk-based PCA measures (fractions). A reported 0 means "not reported", not "no capital": from 2020 about 37% of
+    # banks elect the Community Bank Leverage Ratio (deemed well capitalized above 9% leverage) and file no
+    # risk-based ratios; CET1 didn't exist before 2015. docs/LESSONS.md
+    panel["tier1_rbc"] = reported_ratio(num("IDT1RWAJR"))
+    panel["total_rbc"] = reported_ratio(num("RBCRWAJ"))
+    panel["cet1"] = reported_ratio(num("IDT1CER")).where(panel["REPDTE"] >= "2015-01-01")
     panel["construction_to_capital"] = (num("LNRECONS") / capital.where(capital > 0)).where(capital > 0, 50.0)
     cre_prev = panel.assign(cre=cre).groupby("CERT")["cre"].shift(12)
     prev_ok = (panel["REPDTE"] - panel.groupby("CERT")["REPDTE"].shift(12)).dt.days.between(1082, 1102)
@@ -199,6 +215,8 @@ def build() -> dict:
     keep = panel.loc[flags["row"], "risk_score"].values >= FLAG_MIN_SCORE
     keep |= failed.loc[flags["row"]].values
     flags = flags[keep].drop(columns="row")
+    flags["value"] = flags["value"].replace([np.inf, -np.inf], np.nan).round(4)
+    flags["threshold"] = flags["threshold"].round(4)
     nflags = flags.groupby("bq").size()
     labels = {f["id"]: f["label"] for f in FLAGS}
     top_flag = (flags.sort_values("severity", ascending=False).groupby("bq")["flag_id"].first().map(labels))
@@ -210,7 +228,12 @@ def build() -> dict:
              "UNINS_TOTAL": "uninsured_m", "CHBAL": "cash_m", "SCAF": "afs_fv_m", "SCHF": "htm_fv_m", "SCHA": "htm_cost_m",
              "SCAA": "afs_cost_m", "LNLSGR": "loans_m", "NCLNLS": "noncurrent_m", "LNATRES": "reserves_m",
              "loss_to_critical_k": "loss_to_critical_m", "loss_to_undercap_k": "loss_to_undercap_m",
-             "expected_loss_k": "expected_loss_m"}
+             "expected_loss_k": "expected_loss_m",
+             **{c: f"{k}_m" for t, (bal, nc, nt) in LOAN_TYPES.items()
+                for c, k in ((bal, f"loans_{t}"), (nc, f"nc_{t}"), (f"nco_ann_{t}", f"nco_{t}"))}}
+    ytd_quarters = panel["REPDTE"].dt.quarter
+    for t, (_, _, nt) in LOAN_TYPES.items():   # charge-offs are year to date: annualize
+        panel[f"nco_ann_{t}"] = pd.to_numeric(panel[nt], errors="coerce").astype(float) * 4 / ytd_quarters
     bq = panel[["bq", "bank_key", "bank", "quarter", "REPDTE", "STALP", "outcome", "failed_within_1y", "risk_score",
                 "tier", "lens", "rank_in_quarter", "credit_pct", "rate_pct", "driver_1", "driver_2", "driver_3",
                 "red_flags", "top_red_flag", "tier_action",

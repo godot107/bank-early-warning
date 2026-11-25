@@ -23,6 +23,7 @@ from sources import PROCESSED, RAW, USER_AGENT  # noqa: E402
 
 DIR = RAW / "guidance"
 MAX_CHARS = 1500
+MIN_PASSAGES = 2      # every loaded source must yield real text (svb_mlr, a 2-page summary, gives 3)
 # Not fetchable as a document (publisher page / paywall): use the open working-paper PDF instead.
 FETCH_URL = {"jmps": "https://www.nber.org/system/files/working_papers/w31048/w31048.pdf",
              "clv": "https://www.nber.org/system/files/working_papers/w32907/w32907.pdf",
@@ -35,13 +36,14 @@ def fetch(key: str, url: str) -> Path | None:
     if url is None:
         return None
     DIR.mkdir(parents=True, exist_ok=True)
-    existing = list(DIR.glob(f"{key}.*"))
+    tag = hashlib.sha1(url.encode()).hexdigest()[:8]          # cache keyed by URL: a changed source re-downloads
+    existing = list(DIR.glob(f"{key}-{tag}.*"))
     if existing:
         return existing[0]
     r = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=120)
     r.raise_for_status()
     ext = ".pdf" if r.content[:4] == b"%PDF" else ".html"
-    out = DIR / f"{key}{ext}"
+    out = DIR / f"{key}-{tag}{ext}"
     out.write_bytes(r.content)
     return out
 
@@ -88,6 +90,13 @@ def build() -> pd.DataFrame:
                 n += 1
         print(f"{key:12} {n:5} passages  {title[:70]}")
     df = pd.DataFrame(rows).drop_duplicates("sha").drop(columns="sha")
+    # quality gate: a blocked download (bot-check page) or an empty parse must fail loudly, not become a "source"
+    counts = df.groupby("source_key").size()
+    bad = [k for k in SOURCES if FETCH_URL.get(k, SOURCES[k][1]) is not None and counts.get(k, 0) < MIN_PASSAGES]
+    junk = df["text"].str.contains(r"Request Access|Access Denied|enable JavaScript|captcha", case=False, regex=True)
+    if bad or junk.any():
+        raise SystemExit(f"guidance gate: too few passages for {bad}; bot/blocked pages in "
+                         f"{sorted(df.loc[junk, 'source_key'].unique())}")
     PROCESSED.mkdir(parents=True, exist_ok=True)
     df.to_parquet(PROCESSED / "passages.parquet", index=False)
     return df

@@ -38,14 +38,18 @@ DATASET = "Bank Early Warning"
 WORKSPACE = os.environ.get("PBI_WORKSPACE", "bank-early-warning")
 B = "bank_quarter"
 
+LOAN_KEYS = {"cons": "Construction & land", "cre": "Commercial real estate", "mf": "Multifamily",
+             "res": "1-4 family residential", "ci": "Commercial & industrial", "con": "Consumer"}
+LINK_TOP = 25   # bank_quarter.detail_url is filled for the top 25 by risk and by expected cost (keeps the push small)
 TABLES = {
     B: """SELECT bq, bank, quarter, state, outcome, failed_within_1y, risk_score, tier, lens, rank_in_quarter,
                  driver_1, driver_2, driver_3, red_flags, top_red_flag, tier_action,
                  leverage_ratio, npl_ratio, texas_ratio, uninsured_share, unrealized_loss_equity,
                  assets_m, equity_m, tier1_m, uninsured_m, cash_m, afs_fv_m, htm_fv_m, htm_cost_m, loans_m,
-                 loss_to_critical_m, pd_1y, loss_rate_pred, expected_loss_m, rank_expected_loss FROM ews.bank_quarter""",
-    "flag": "SELECT bq, flag_id, severity FROM ews.flag",
-    "indicator": "SELECT id, label, camels, basis, supervisor, bank AS bank_action, source_titles FROM ews.kpi",
+                 loss_to_critical_m, pd_1y, loss_rate_pred, expected_loss_m, rank_expected_loss, bank_key,
+                 """ + ", ".join(f"{k}_{t}_m" for t in LOAN_KEYS for k in ("loans", "nc", "nco")) + """ FROM ews.bank_quarter""",
+    "flag": "SELECT bq, flag_id, severity, value, threshold FROM ews.flag",
+    "indicator": "SELECT id, label, camels, threshold, basis, supervisor, bank AS bank_action, source_titles FROM ews.kpi",
 }
 PARAMS = {   # disconnected what-if tables: name -> (column, values, default)
     "rate_shock": ("bp", [0, 100, 200, 300, 400], 0),
@@ -55,6 +59,8 @@ PARAMS = {   # disconnected what-if tables: name -> (column, values, default)
     "loss_given_default": ("pct", [25, 40, 60], 40),
 }
 RELATIONSHIPS = [
+    {"name": "flag_quarter", "fromTable": "flag", "fromColumn": "quarter", "toTable": "detail_quarter", "toColumn": "quarter",
+     "crossFilteringBehavior": "OneDirection"},
     {"name": "flag_bq", "fromTable": "flag", "fromColumn": "bq", "toTable": B, "toColumn": "bq",
      "crossFilteringBehavior": "OneDirection"},
     {"name": "flag_indicator", "fromTable": "flag", "fromColumn": "flag_id", "toTable": "indicator", "toColumn": "id",
@@ -96,13 +102,46 @@ RETURN IF(HASONEVALUE({B}[bq]), IF(ratio <= 0.02, "Capital at or below 2%", IF(M
     },
     "flag": {"Flags": "COUNTROWS(flag)"},
 }
+# bank-detail page: the quarter comes from the detail_quarter slicer / link filter, else the bank's latest report
+_Q = "VAR q = [Detail quarter]\n"
+_LT = "VAR t = SELECTEDVALUE(loan_type[key])\n"
+
+
+def _loan_switch(kind: str) -> str:
+    return _Q + _LT + "RETURN SWITCH(t, " + ", ".join(
+        f'"{k}", CALCULATE(SUM({B}[{kind}_{k}_m]), {B}[quarter] = q)' for k in LOAN_KEYS) + ")"
+
+
+MEASURES[B].update({
+    "Detail quarter": f"SELECTEDVALUE(detail_quarter[quarter], CALCULATE(MAX({B}[quarter])))",
+    "Detail bank": f"SELECTEDVALUE({B}[bank], \"Pick a bank (or open a link from the chat or a Top 5 table)\")",
+    "Detail risk score": _Q + f"RETURN CALCULATE(MAX({B}[risk_score]), {B}[quarter] = q)",
+    "Detail tier": _Q + f"RETURN CALCULATE(MAX({B}[tier]), {B}[quarter] = q)",
+    "Detail failure probability": _Q + f"RETURN CALCULATE(MAX({B}[pd_1y]), {B}[quarter] = q)",
+    "Detail Tier 1 leverage": _Q + f"RETURN CALCULATE(MAX({B}[leverage_ratio]), {B}[quarter] = q)",
+    "Detail outcome": f"SELECTEDVALUE({B}[outcome])",
+    "Detail defaulted loans to fail ($M)": _Q + "VAR lgd = SELECTEDVALUE(loss_given_default[pct], 40) / 100\n"
+                                           f"RETURN DIVIDE(CALCULATE(SUM({B}[loss_to_critical_m]), {B}[quarter] = q), lgd)",
+    "Loan balance ($M)": _loan_switch("loans"),
+    "Noncurrent ($M)": _loan_switch("nc"),
+    "Net charge-offs, annualized ($M)": _loan_switch("nco"),
+    "Noncurrent % of book": "DIVIDE([Noncurrent ($M)], [Loan balance ($M)])",
+    "Charge-off rate (annualized)": "DIVIDE([Net charge-offs, annualized ($M)], [Loan balance ($M)])",
+    "Noncurrent vs Tier 1 capital": _Q + f"RETURN DIVIDE([Noncurrent ($M)], CALCULATE(SUM({B}[tier1_m]), {B}[quarter] = q))",
+})
 FORMATS = {"Failure probability (1y)": "0.0%", "Loss rate if failed": "0%", "Expected failures": "0.0",
            "Expected cost to the fund ($M)": "\\$#,0.0",
            "Critical that failed within a year": "0%", "Risk score": "0.0", "Defaulted loans to fail ($M)": "\\$#,0.0",
            "Defaulted loans to fail (% of loans)": "0.0%", "Scenario capital ratio": "0.0%", "Scenario loss ($M)": "\\$#,0.0",
            "Run shortfall ($M)": "\\$#,0.0", "Assets at banks below 2% ($B)": "\\$#,0.0"}
+FORMATS.update({"Detail risk score": "0.0", "Detail failure probability": "0.00%", "Detail Tier 1 leverage": "0.0%",
+                "Detail defaulted loans to fail ($M)": "\\$#,0.0", "Loan balance ($M)": "\\$#,0.0", "Noncurrent ($M)": "\\$#,0.0",
+                "Net charge-offs, annualized ($M)": "\\$#,0.0", "Noncurrent % of book": "0.0%",
+                "Charge-off rate (annualized)": "0.0%", "Noncurrent vs Tier 1 capital": "0%"})
 COLUMN_FORMATS = {"leverage_ratio": "0.0%", "npl_ratio": "0.0%", "texas_ratio": "0%", "uninsured_share": "0%",
-                  "unrealized_loss_equity": "0%", "assets_m": "\\$#,0", "risk_score": "0.0"}
+                  "unrealized_loss_equity": "0%", "assets_m": "\\$#,0", "risk_score": "0.0", "value": "0.00",
+                  "threshold": "0.00"}
+DATA_CATEGORY = {"detail_url": "WebUrl"}
 
 
 # ------------------------------------------------------------------ auth + REST
@@ -151,7 +190,23 @@ def read_frames() -> dict[str, pd.DataFrame]:
     frames["flag"]["severity"] = frames["flag"]["severity"].astype("Int64")
     for name, (c, values, _) in PARAMS.items():
         frames[name] = pd.DataFrame({c: pd.array(values, dtype="Int64")})
+    frames[B]["detail_url"] = pd.Series([None] * len(frames[B]), dtype="object")   # filled once the report id is known
+    frames["flag"] = frames["flag"].merge(frames[B][["bq", "quarter"]], on="bq", how="left")
+    frames["detail_quarter"] = pd.DataFrame({"quarter": sorted(frames[B]["quarter"].unique())})
+    frames["loan_type"] = pd.DataFrame({"key": list(LOAN_KEYS), "label": list(LOAN_KEYS.values()),
+                                        "sort": pd.array(range(1, len(LOAN_KEYS) + 1), dtype="Int64")})
     return frames
+
+
+def add_detail_links(frames: dict, report_url: str | None) -> None:
+    """bank_quarter.detail_url (WebUrl) for the top LINK_TOP banks per quarter by risk and by expected cost."""
+    from common import detail_url
+    b = frames[B]
+    top = (b["rank_in_quarter"].fillna(10**6) <= LINK_TOP) | (b["rank_expected_loss"].fillna(10**6) <= LINK_TOP)
+    b["detail_url"] = None
+    if report_url:
+        b.loc[top, "detail_url"] = [detail_url(report_url, k, q) for k, q in zip(b.loc[top, "bank_key"], b.loc[top, "quarter"])]
+    b["detail_url"] = b["detail_url"].astype("object")
 
 
 def workspace_id(s) -> str:
@@ -175,7 +230,8 @@ def publish(recreate: bool = False):
                 s.delete(f"{base}/datasets/{d['id']}").raise_for_status()
                 print(f"deleted dataset {d['id']}")
     tables = [{"name": t, "columns": [{"name": c, "dataType": pbi_type(df[c]),
-                                       **({"formatString": COLUMN_FORMATS[c]} if c in COLUMN_FORMATS else {})} for c in df.columns],
+                                       **({"formatString": COLUMN_FORMATS[c]} if c in COLUMN_FORMATS else {}),
+                                       **({"dataCategory": DATA_CATEGORY[c]} if c in DATA_CATEGORY else {})} for c in df.columns],
                "measures": [{"name": m, "expression": e, **({"formatString": FORMATS[m]} if m in FORMATS else {})}
                             for m, e in MEASURES.get(t, {}).items()]} for t, df in frames.items()]
     existing = [d for d in s.get(f"{base}/datasets").json()["value"] if d["name"] == DATASET]
@@ -191,6 +247,14 @@ def publish(recreate: bool = False):
         if not r.ok:
             raise SystemExit(f"create dataset failed: {r.status_code} {r.text[:800]}")
         did = r.json()["id"]
+    # detail links need the report's id: deleting a dataset deletes its report, so (re)create the report first
+    rep = next((r for r in s.get(f"{base}/reports").json()["value"] if r["name"] == DATASET), None)
+    if rep is None:
+        report(dry_run=False)
+        rep = next(r for r in s.get(f"{base}/reports").json()["value"] if r["name"] == DATASET)
+    report_url = f"https://app.powerbi.com/groups/{gid}/reports/{rep['id']}"
+    add_detail_links(frames, report_url)
+    print(f"report: {report_url}  (set EWS_REPORT_URL to this for the chat's links)")
     for t, df in frames.items():
         rows = json.loads(df.to_json(orient="records", date_format="iso"))
         s.delete(f"{base}/datasets/{did}/tables/{t}/rows").raise_for_status()
@@ -287,8 +351,11 @@ def visual(page, key, vtype, x, y, w, h, buckets=None, title=None, filters=None,
     return key, out
 
 
-def table(page, key, x, y, w, h, buckets, **kw):
-    return visual(page, key, "tableEx", x, y, w, h, buckets, objects=NO_TOTALS, **kw)
+URL_ICON = {"values": [{"properties": {"urlIcon": lit("true")}}]}
+
+
+def table(page, key, x, y, w, h, buckets, objects=None, **kw):
+    return visual(page, key, "tableEx", x, y, w, h, buckets, objects=objects or NO_TOTALS, **kw)
 
 
 def text(page, key, x, y, w, h, runs):
@@ -343,13 +410,16 @@ def page_dashboard(chat_url: str):
                           (agg(B, "assets_m"), "Assets $M"), (meas(B, "Risk score"), "Score"), (col(B, "tier"), "Tier"),
                           (col(B, "lens"), "Lens"), (meas(B, "Failure probability (1y)"), "Fail prob."),
                           (col(B, "driver_1"), "Main reason"), (col(B, "top_red_flag"), "Worst red flag"),
-                          (meas(B, "Defaulted loans to fail ($M)"), "Defaults to fail $M"), (col(B, "outcome"), "What happened")]},
+                          (meas(B, "Defaulted loans to fail ($M)"), "Defaults to fail $M"), (col(B, "outcome"), "What happened"),
+                          (col(B, "detail_url"), "Detail")]},
+              objects={**NO_TOTALS, **URL_ICON},
               title="Top 5 banks at risk this quarter (click a row to see its red flags and actions)",
               filters=[filt_le("top5", B, "rank_in_quarter", "5L")], sort=(col(B, "rank_in_quarter"), "Ascending")),
         table(p, "cost5", 822, 244, 442, 222,
               {"Values": [(col(B, "rank_expected_loss"), "#"), (col(B, "bank"), "Bank"),
                           (meas(B, "Failure probability (1y)"), "Fail prob."), (meas(B, "Loss rate if failed"), "Loss if failed"),
-                          (meas(B, "Expected cost to the fund ($M)"), "Expected cost $M")]},
+                          (meas(B, "Expected cost to the fund ($M)"), "Expected cost $M"), (col(B, "detail_url"), "Detail")]},
+              objects={**NO_TOTALS, **URL_ICON},
               title="Where the insurance fund's money is most at risk (top 5 by expected cost)",
               filters=[filt_le("cost5", B, "rank_expected_loss", "5L")], sort=(col(B, "rank_expected_loss"), "Ascending")),
         table(p, "actions", 16, 472, 640, 240,
@@ -364,6 +434,52 @@ def page_dashboard(chat_url: str):
                           (meas(B, "Defaulted loans to fail (% of loans)"), "Defaults to fail (% loans)")]},
               title="Weakest banks under the what-if scenario (lowest capital first)",
               sort=(meas(B, "Scenario capital ratio"), "Ascending")),
+    ]
+
+
+def page_detail(chat_url: str):
+    from common import DETAIL_PAGE_KEY
+    p = DETAIL_PAGE_KEY
+    search = {"data": [{"properties": {"mode": lit("'Dropdown'")}}], "selection": [{"properties": {"singleSelect": lit("true")}}],
+              "general": [{"properties": {"selfFilterEnabled": lit("true")}}]}
+    return p, "Bank detail", [
+        text(p, "title", 16, 2, 860, 76, [[("Bank detail: red flags, loan book and history", H1)],
+             [("Opened from a chat answer or a Top 5 link, this page is filtered to one bank (clear the filter to pick "
+               "another). Red flags are stored for Elevated+ banks and banks that later failed. Loan-level records are "
+               "not public: the finest grain is each loan book in the quarterly report.", NOTE)]]),
+        text(p, "chat", 1000, 8, 264, 64, [[("Ask the analyst for a remediation plan →", LINK, chat_url)],
+                                           [("It drafts phases from these flags and loan books", NOTE)]]),
+        visual(p, "bank", "slicer", 16, 80, 330, 64, {"Values": [(col(B, "bank"), "Bank")]}, title="Bank", objects=search),
+        visual(p, "quarter", "slicer", 352, 80, 170, 64, {"Values": [(col("detail_quarter", "quarter"), "Quarter")]},
+               title="Quarter (flags and loan book)", objects={k: v for k, v in search.items() if k != "general"}),
+        card(p, "name", 528, 80, (meas(B, "Detail bank"), "Bank"), w=300, h=64),
+        card(p, "q", 834, 80, (meas(B, "Detail quarter"), "Quarter shown"), w=130, h=64),
+        card(p, "outcome", 970, 80, (meas(B, "Detail outcome"), "What happened"), w=294, h=64),
+        card(p, "score", 16, 150, (meas(B, "Detail risk score"), "Risk score"), w=200, h=80),
+        card(p, "tier", 222, 150, (meas(B, "Detail tier"), "Tier"), w=200, h=80),
+        card(p, "pd", 428, 150, (meas(B, "Detail failure probability"), "Failure probability (1y)"), w=200, h=80),
+        card(p, "lev", 634, 150, (meas(B, "Detail Tier 1 leverage"), "Tier 1 leverage ratio"), w=200, h=80),
+        card(p, "dtf", 840, 150, (meas(B, "Detail defaulted loans to fail ($M)"), "Defaulted loans to reach 2% capital, $M"), w=424, h=80),
+        table(p, "loans", 16, 236, 640, 220,
+              {"Values": [(col("loan_type", "label"), "Loan book"), (meas(B, "Loan balance ($M)"), "Balance $M"),
+                          (meas(B, "Noncurrent ($M)"), "Noncurrent $M"), (meas(B, "Noncurrent % of book"), "Noncurrent %"),
+                          (meas(B, "Charge-off rate (annualized)"), "Charge-offs % (ann.)"),
+                          (meas(B, "Noncurrent vs Tier 1 capital"), "Noncurrent vs Tier 1")]},
+              title="Loan book by type for the quarter shown (worst first)", sort=(meas(B, "Noncurrent ($M)"), "Descending")),
+        visual(p, "trend", "lineChart", 662, 236, 602, 220, {"Category": [(col(B, "quarter"), "Quarter")],
+                                                             "Y": [(meas(B, "Risk score"), "Risk score")]},
+               title="Risk score over time (0-100; Critical = 99+)", sort=(col(B, "quarter"), "Ascending")),
+        table(p, "flags", 16, 462, 760, 250,
+              {"Values": [(col("flag", "quarter"), "Quarter"), (col("indicator", "label"), "Red flag"),
+                          (col("flag", "value"), "Bank's value"), (col("flag", "threshold"), "Threshold (rule in force)"),
+                          (col("indicator", "camels"), "CAMELS"), (col("indicator", "supervisor"), "What a supervisor typically does"),
+                          (col("indicator", "bank_action"), "What the bank can do")]},
+              title="Red flags (with the bank's value vs the threshold)", sort=(col("flag", "quarter"), "Descending")),
+        table(p, "history", 782, 462, 482, 250,
+              {"Values": [(col(B, "quarter"), "Quarter"), (agg(B, "risk_score", 4), "Score"), (col(B, "tier"), "Tier"),
+                          (agg(B, "rank_in_quarter", 3), "Rank"), (agg(B, "leverage_ratio", 4), "Tier 1 lev."),
+                          (agg(B, "npl_ratio", 4), "Noncurrent"), (agg(B, "texas_ratio", 4), "Texas")]},
+              title="Quarter by quarter", sort=(col(B, "quarter"), "Descending")),
     ]
 
 
@@ -382,18 +498,21 @@ def write_definition(dataset_id: str, workspace: str, chat_url: str):
             f"Data Source=powerbi://api.powerbi.com/v1.0/myorg/{workspace};initial catalog=\"{DATASET}\";"
             f"integrated security=ClaimsToken;semanticmodelid={dataset_id}"}}}, indent=2))
     pdir = OUT / "definition" / "pages"
-    key, name, visuals = page_dashboard(chat_url)
-    pid = vid("page", key)
-    (pdir / pid / "visuals").mkdir(parents=True)
-    (pdir / pid / "page.json").write_text(json.dumps({"$schema": f"{SCHEMA}/page/2.1.0/schema.json", "name": pid,
-                                                      "displayName": name, "displayOption": "FitToPage",
-                                                      "height": H, "width": W}, indent=2))
-    for _, v in visuals:
-        (pdir / pid / "visuals" / v["name"]).mkdir()
-        (pdir / pid / "visuals" / v["name"] / "visual.json").write_text(json.dumps(v, indent=2))
+    order, n = [], 0
+    for key, name, visuals in (page_dashboard(chat_url), page_detail(chat_url)):
+        pid = vid("page", key)
+        order.append(pid)
+        (pdir / pid / "visuals").mkdir(parents=True)
+        (pdir / pid / "page.json").write_text(json.dumps({"$schema": f"{SCHEMA}/page/2.1.0/schema.json", "name": pid,
+                                                          "displayName": name, "displayOption": "FitToPage",
+                                                          "height": H, "width": W}, indent=2))
+        for _, v in visuals:
+            (pdir / pid / "visuals" / v["name"]).mkdir()
+            (pdir / pid / "visuals" / v["name"] / "visual.json").write_text(json.dumps(v, indent=2))
+        n += len(visuals)
     (pdir / "pages.json").write_text(json.dumps({"$schema": f"{SCHEMA}/pagesMetadata/1.1.0/schema.json",
-                                                 "pageOrder": [pid], "activePageName": pid}, indent=2))
-    return len(visuals)
+                                                 "pageOrder": order, "activePageName": order[0]}, indent=2))
+    return n
 
 
 def wait(s, resp):
@@ -417,7 +536,7 @@ def report(dry_run: bool):
     chat_url = os.environ.get("EWS_APP_URL", "https://example.invalid") + "/analyst"
     if dry_run:
         n = write_definition("00000000-0000-0000-0000-000000000000", WORKSPACE, chat_url)
-        print(f"wrote {OUT.relative_to(ROOT)}: 1 page, {n} visuals (dry run)")
+        print(f"wrote {OUT.relative_to(ROOT)}: 2 pages, {n} visuals (dry run)")
         return
     s = session()
     gid = workspace_id(s)
@@ -434,7 +553,7 @@ def report(dry_run: bool):
     else:
         res = wait(fab, fab.post(f"{FABRIC}/workspaces/{gid}/reports", json={"displayName": DATASET, **body}))
         rid = res["id"] if res else "?"
-    print(f"published 1 page / {n} visuals: https://app.powerbi.com/groups/{gid}/reports/{rid}")
+    print(f"published 2 pages / {n} visuals: https://app.powerbi.com/groups/{gid}/reports/{rid}")
 
 
 def main():

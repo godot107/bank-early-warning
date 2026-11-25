@@ -24,13 +24,15 @@
   textarea { flex:1; resize:vertical; min-height:44px; padding:10px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font:inherit; }
   button[type=submit] { padding:0 18px; border:0; border-radius:8px; background:var(--accent); color:#fff; font-weight:600; cursor:pointer; }
   button:disabled { opacity:.6; cursor:wait; }
+  .msg a { color:var(--accent); }
+  .dl { margin-left:8px; border:1px solid var(--line); background:transparent; color:var(--accent); border-radius:6px; padding:1px 8px; font-size:12px; cursor:pointer; }
 </style>
 </head>
 <body>
 <header>
   <h1>Bank Risk Analyst</h1>
   <p>Historical research on U.S. bank failures, 2005–2022 reports (public FDIC data). Banks that failed are named; all others are pseudonyms.
-     Not a rating of any bank today. Every quote and figure is checked against the data and guidance it came from.</p>
+     Not a rating of any bank today, and not financial or investment advice. Every quote, figure and link is checked against the data and guidance it came from.</p>
 </header>
 <main id="log">
   <div class="chips" id="chips">
@@ -40,6 +42,7 @@
     <button class="chip">What does a supervisor do when a bank becomes undercapitalized?</button>
     <button class="chip">Could the FDIC have stepped in to rescue Signature Bank before it failed?</button>
     <button class="chip">How accurate is the risk score?</button>
+    <button class="chip">Draft a remediation plan for Corus Bank in 2008 Q4.</button>
   </div>
 </main>
 <form id="f">
@@ -52,6 +55,42 @@
 const log = document.getElementById('log'), form = document.getElementById('f'), q = document.getElementById('q'), send = document.getElementById('send');
 let conversation = null;   // opaque id; the turns themselves stay on the server
 function add(cls, text) { const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text; log.appendChild(d); d.scrollIntoView({behavior:'smooth', block:'end'}); return d; }
+// Answers are plain text plus markdown links. Only links the server verified against the tool results (and on an
+// allowed host) become <a>; anything else stays visible text, so an injected or invented URL is never clickable.
+const HOSTS = ['app.powerbi.com', 'banks.data.fdic.gov', 'www.fdic.gov', 'fdic.gov', 'www.ecfr.gov', 'www.law.cornell.edu',
+               'www.federalreserve.gov', 'www.nber.org', 'oig.fdic.gov', 'www.congress.gov', 'crsreports.congress.gov',
+               'www.fdicoig.gov', 'www.occ.gov', 'www.ffiec.gov', 'oig.federalreserve.gov'];
+function renderAnswer(div, text, links) {
+  const ok = new Set((links||[]).filter(l => l.verified).map(l => l.url));
+  const safe = u => { try { const x = new URL(u); return x.protocol === 'https:' && HOSTS.includes(x.hostname) && ok.has(u); } catch (e) { return false; } };
+  div.textContent = '';
+  const re = /\[([^\]]{1,200})\]\((https?:\/\/[^\s)]+)\)/g;
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    div.appendChild(document.createTextNode(text.slice(last, m.index)));
+    if (safe(m[2])) { const a = document.createElement('a'); a.href = m[2]; a.textContent = m[1]; a.target = '_blank'; a.rel = 'noopener noreferrer'; div.appendChild(a); }
+    else div.appendChild(document.createTextNode(m[1] + ' [link removed]'));
+    last = re.lastIndex;
+  }
+  div.appendChild(document.createTextNode(text.slice(last)));
+}
+function download(name, type, body) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], {type})); a.download = name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function csv(evidence) {   // every row any tool returned, one table, with the tool and query in front
+  const rows = [];
+  for (const e of evidence || []) {
+    const o = e.output || {}, label = e.tool + (e.query ? ':' + e.query : '');
+    const lists = ['rows', 'weakest', 'red_flags', 'loan_book', 'results'].filter(k => Array.isArray(o[k]));
+    if (o.bank && !Array.isArray(o.bank)) rows.push({source: label + ':bank', ...o.bank});
+    if (o.capital) rows.push({source: label + ':capital', ...o.capital});
+    for (const k of lists) for (const r of o[k]) rows.push({source: label + ':' + k, ...r});
+  }
+  const cols = [...new Set(rows.flatMap(Object.keys))];
+  const q = v => v == null ? '' : /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+  return [cols.join(','), ...rows.map(r => cols.map(c => q(r[c])).join(','))].join('\n');
+}
 function meta(div, r) {
   const m = document.createElement('div'); m.className = 'meta';
   const bad = (r.quotes||[]).filter(x=>!x.verified).length + (r.figures||[]).filter(x=>!x.verified).length;
@@ -60,7 +99,18 @@ function meta(div, r) {
   s.textContent = bad ? `⚠ ${bad} of ${checks} quotes/figures not found in the sources — verify before relying on them`
                       : `✓ ${checks} quotes/figures checked against the sources`;
   m.appendChild(s);
+  const badLinks = (r.links||[]).filter(x=>!x.verified).length;
+  if (badLinks) { const w = document.createElement('span'); w.className = 'warn'; w.textContent = ` · ${badLinks} link(s) removed (not from the sources)`; m.appendChild(w); }
   m.appendChild(document.createTextNode(` · ${(r.tool_calls||[]).length} lookups · ${r.seconds}s · $${(r.usd||0).toFixed(4)}`));
+  if ((r.evidence||[]).length) {
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    const b1 = document.createElement('button'); b1.className = 'dl'; b1.textContent = 'Evidence (CSV)';
+    b1.onclick = () => download(`evidence-${stamp}.csv`, 'text/csv', csv(r.evidence));
+    const b2 = document.createElement('button'); b2.className = 'dl'; b2.textContent = 'Evidence (JSON)';
+    b2.onclick = () => download(`evidence-${stamp}.json`, 'application/json',
+      JSON.stringify({question: r.question, answer: r.answer, checks: {quotes: r.quotes, figures: r.figures, links: r.links}, evidence: r.evidence}, null, 2));
+    m.appendChild(b1); m.appendChild(b2);
+  }
   div.appendChild(m);
 }
 async function ask(text) {
@@ -69,7 +119,7 @@ async function ask(text) {
   try {
     const res = await fetch('/api/ask', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({question:text, conversation})});
     const r = await res.json();
-    wait.textContent = r.error ? ('Sorry: ' + r.error) : r.answer;
+    if (r.error) wait.textContent = 'Sorry: ' + r.error; else renderAnswer(wait, r.answer, r.links);
     if (!r.error) { meta(wait, r); conversation = r.conversation || null; }
   } catch (e) { wait.textContent = 'Network error; try again.'; }
   send.disabled = false; q.focus();

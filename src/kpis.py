@@ -23,15 +23,24 @@ SOURCES = {
                    "https://www.fdic.gov/system/files/2024-07/ch-05.pdf"),
     "cd_manual": ("FDIC Formal and Informal Enforcement Actions Manual, Ch. 4: Cease and Desist Actions",
                   "https://www.fdic.gov/bank-examinations/chapter-4-cease-and-desist-actions.pdf"),
-    "brokered": ("12 CFR 337.6: Brokered deposits",
-                 "https://www.ecfr.gov/current/title-12/chapter-III/subchapter-B/part-337/section-337.6"),
+    # CFR text from the official annual edition on govinfo (eCFR answers scripted requests with a bot-check page)
+    "brokered": ("12 CFR 337.6: Brokered deposits (CFR 2024 edition)",
+                 "https://www.govinfo.gov/content/pkg/CFR-2024-title12-vol5/pdf/CFR-2024-title12-vol5-sec337-6.pdf"),
+    "rate_cap": ("12 CFR 337.7: Interest rate restrictions for less than well capitalized banks (CFR 2024 edition)",
+                 "https://www.govinfo.gov/content/pkg/CFR-2024-title12-vol5/pdf/CFR-2024-title12-vol5-sec337-7.pdf"),
+    "pca_levels": ("12 CFR 324.403: Capital measures and capital category definitions (PCA, from 2015; CFR 2024 edition)",
+                   "https://www.govinfo.gov/content/pkg/CFR-2024-title12-vol5/pdf/CFR-2024-title12-vol5-sec324-403.pdf"),
+    "pca_levels_2014": ("12 CFR 325.103: Capital measures and capital category definitions (PCA, before 2015; CFR 2014 edition)",
+                        "https://www.govinfo.gov/content/pkg/CFR-2014-title12-vol5/pdf/CFR-2014-title12-vol5-sec325-103.pdf"),
+    "closing_grounds": ("12 U.S.C. 1821: Insurance funds (incl. 1821(c)(5), grounds for appointing a conservator or receiver)",
+                        "https://www.law.cornell.edu/uscode/text/12/1821"),
     "cre_2006": ("Interagency Guidance: Concentrations in Commercial Real Estate Lending (2006)",
                  "https://www.fdic.gov/regulations/laws/federal/2006/06notice1212.pdf"),
     "irr_faq": ("FDIC FIL-2-2012: Interest Rate Risk Management FAQ",
                 "https://www.fdic.gov/news/financial-institution-letters/2012/fil12002.html"),
     "rms_7_1": ("FDIC RMS Manual of Examination Policies, Section 7.1: Sensitivity to Market Risk",
                 "https://www.fdic.gov/risk-management-manual-examination-policies/section-7-1.pdf"),
-    "jmps": ("Jiang, Matvos, Piskorski & Seru, Monetary Tightening and U.S. Bank Fragility in 2023 (NBER w31048)",
+    "jmps": ("Jiang, Matvos, Piskorski & Seru, Monetary Tightening and U.S. Bank Fragility in 2023 (NBER w31048, 2023)",
              "https://www.nber.org/papers/w31048"),
     "svb_mlr": ("Federal Reserve OIG, Material Loss Review of Silicon Valley Bank (2023), summary",
                 "https://oig.federalreserve.gov/reports/board-material-loss-review-silicon-valley-bank-summary-sep2023.pdf"),
@@ -41,7 +50,7 @@ SOURCES = {
                   "https://www.fdic.gov/news/press-releases/2023/pr23033a.pdf"),
     "cole_white": ("Cole & White, Deja Vu All Over Again (J. Financial Services Research, 2012)",
                    "https://doi.org/10.1007/S10693-011-0116-9"),
-    "clv": ("Correia, Luck & Verner, Failing Banks (NBER w32907)", "https://www.nber.org/papers/w32907"),
+    "clv": ("Correia, Luck & Verner, Failing Banks (NBER w32907, 2024)", "https://www.nber.org/papers/w32907"),
     "scor": ("FDIC Banking Review (2003): The SCOR System of Off-Site Monitoring",
              "https://www.fdic.gov/analysis/archived-research/banking-review/br15n3full.pdf"),
     "sre_crs": ("Congressional Research Service IF12378: Bank Failures: The FDIC's Systemic Risk Exception",
@@ -65,9 +74,54 @@ FLAGS = [
          supervisor="Capital restoration plan due within 45 days; asset growth restricted; no brokered deposits; "
                     "no dividends or management fees; closer monitoring and possible PCA directive.",
          bank="Raise capital, shrink the balance sheet, stop dividends, submit a credible capital plan."),
+    dict(id="pca_sig_under", label="Leverage ratio below 3% (PCA significantly undercapitalized)", camels="C",
+         metric="leverage_ratio", op="<", threshold=0.03, severity=3, basis="law/regulation",
+         sources=["pca_statute", "pca_levels", "pca_manual"],
+         supervisor="At least one PCA directive: recapitalize (sell shares or be acquired), restrict affiliate "
+                    "transactions and deposit rates, possibly replace directors or senior officers; senior "
+                    "executive pay restricted.",
+         bank="Recapitalize or find a merger partner now; expect board and management changes."),
+    # Risk-based PCA lines changed on 2015-01-01 (Basel III). eras = [(first report date, threshold or None)]:
+    # each report is judged by the rule in force on its date, and the threshold applied is stored with the flag.
+    dict(id="pca_t1rbc_under", label="Tier 1 risk-based capital below the PCA undercapitalized line (6%; 4% before 2015)",
+         camels="C", metric="tier1_rbc", op="<", threshold=0.06, eras=[("2001-01-01", 0.04), ("2015-01-01", 0.06)],
+         severity=3, basis="law/regulation", sources=["pca_statute", "pca_levels", "pca_levels_2014", "pca_manual"],
+         supervisor="Capital restoration plan due within 45 days; asset growth restricted; no brokered deposits; "
+                    "no dividends or management fees.",
+         bank="Raise capital or shed risk-weighted assets; submit a credible capital plan."),
+    dict(id="pca_t1rbc_sig_under", label="Tier 1 risk-based capital below the significantly undercapitalized line (4%; 3% before 2015)",
+         camels="C", metric="tier1_rbc", op="<", threshold=0.04, eras=[("2001-01-01", 0.03), ("2015-01-01", 0.04)],
+         severity=3, basis="law/regulation", sources=["pca_statute", "pca_levels", "pca_levels_2014", "pca_manual"],
+         supervisor="At least one PCA directive: recapitalization, restrictions on affiliates and deposit rates, "
+                    "possible dismissal of directors or officers.",
+         bank="Recapitalize or merge; the bank is one step from the critically undercapitalized line."),
+    dict(id="pca_total_rbc_under", label="Total risk-based capital below 8% (PCA undercapitalized)", camels="C",
+         metric="total_rbc", op="<", threshold=0.08, severity=3, basis="law/regulation",
+         sources=["pca_statute", "pca_levels", "pca_levels_2014", "pca_manual"],
+         supervisor="Capital restoration plan due within 45 days; asset growth restricted; no brokered deposits; "
+                    "no dividends or management fees.",
+         bank="Raise capital, add to reserves only where justified, shrink risk-weighted assets."),
+    dict(id="pca_total_rbc_sig_under", label="Total risk-based capital below 6% (PCA significantly undercapitalized)",
+         camels="C", metric="total_rbc", op="<", threshold=0.06, severity=3, basis="law/regulation",
+         sources=["pca_statute", "pca_levels", "pca_levels_2014", "pca_manual"],
+         supervisor="At least one PCA directive: recapitalization, restrictions on affiliates and deposit rates, "
+                    "possible dismissal of directors or officers.",
+         bank="Recapitalize or merge."),
+    dict(id="pca_cet1_under", label="Common equity Tier 1 below 4.5% (PCA undercapitalized; measure exists from 2015)",
+         camels="C", metric="cet1", op="<", threshold=0.045, eras=[("2001-01-01", None), ("2015-01-01", 0.045)],
+         severity=3, basis="law/regulation", sources=["pca_statute", "pca_levels", "pca_manual"],
+         supervisor="Capital restoration plan due within 45 days; asset growth restricted; no brokered deposits; "
+                    "no dividends or management fees.",
+         bank="Raise common equity; retain all earnings."),
+    dict(id="pca_cet1_sig_under", label="Common equity Tier 1 below 3% (PCA significantly undercapitalized; from 2015)",
+         camels="C", metric="cet1", op="<", threshold=0.03, eras=[("2001-01-01", None), ("2015-01-01", 0.03)],
+         severity=3, basis="law/regulation", sources=["pca_statute", "pca_levels", "pca_manual"],
+         supervisor="At least one PCA directive: recapitalization, restrictions on affiliates and deposit rates, "
+                    "possible dismissal of directors or officers.",
+         bank="Recapitalize or merge."),
     dict(id="pca_not_well", label="Leverage ratio below 5% (not well capitalized)", camels="C",
          metric="leverage_ratio", op="<", threshold=0.05, severity=2, basis="law/regulation",
-         sources=["pca_statute", "brokered"],
+         sources=["pca_statute", "brokered", "rate_cap"],
          supervisor="Brokered deposits need an FDIC waiver and deposit rates are capped; heightened review of "
                     "the capital plan at the next exam.",
          bank="Retain earnings, slow growth, plan capital before losses arrive."),
@@ -146,14 +200,26 @@ def tier(score: float) -> str:
     return next(name for cut, name in TIERS if score >= cut)
 
 
+def thresholds(f: dict, frame: pd.DataFrame) -> pd.Series:
+    """The threshold in force for each row: fixed, or by report date for rules that changed (eras)."""
+    if "eras" not in f:
+        return pd.Series(f["threshold"], index=frame.index, dtype=float)
+    t = pd.Series(float("nan"), index=frame.index, dtype=float)
+    for start, value in f["eras"]:
+        t[frame["REPDTE"] >= pd.Timestamp(start)] = float("nan") if value is None else value
+    return t
+
+
 def breached(frame: pd.DataFrame) -> pd.DataFrame:
-    """Long table of (row index, flag id) for every indicator a row breaches."""
+    """Long table of (row index, flag id, the bank's value, the threshold applied) for every indicator breached."""
     out = []
     for f in FLAGS:
-        v = frame[f["metric"]]
-        m = {">=": v >= f["threshold"], "<=": v <= f["threshold"], "<": v < f["threshold"]}[f["op"]]
-        out.append(pd.DataFrame({"row": frame.index[m.fillna(False).values], "flag_id": f["id"],
-                                 "severity": f["severity"]}))
+        v = pd.to_numeric(frame[f["metric"]], errors="coerce").astype(float)
+        t = thresholds(f, frame)
+        m = {">=": v >= t, "<=": v <= t, "<": v < t}[f["op"]]
+        hit = m.fillna(False).values
+        out.append(pd.DataFrame({"row": frame.index[hit], "flag_id": f["id"], "severity": f["severity"],
+                                 "value": v[hit].values, "threshold": t[hit].values}))
     return pd.concat(out, ignore_index=True)
 
 
@@ -165,3 +231,23 @@ def catalog() -> pd.DataFrame:
         rows.append({k: f[k] for k in ["id", "label", "camels", "metric", "op", "threshold", "severity", "basis",
                                        "supervisor", "bank"]} | {"source_titles": titles, "source_urls": urls})
     return pd.DataFrame(rows)
+
+
+def write_docs(path=None) -> None:
+    """Regenerate the indicator table in docs/INDICATORS.md from FLAGS (intro and tier sections are kept)."""
+    from pathlib import Path
+    path = path or Path(__file__).resolve().parents[1] / "docs" / "INDICATORS.md"
+    text = path.read_text()
+    head, rest = text.split("| Indicator |", 1)
+    tail = rest[rest.index("\n## "):]
+    rows = ["| Indicator | Threshold basis | CAMELS | Typical supervisory step | What the bank can do | Sources |",
+            "|---|---|---|---|---|---|"]
+    for f in FLAGS:
+        src = "; ".join(f"[{SOURCES[s][0]}]({SOURCES[s][1]})" for s in f["sources"])
+        rows.append(f"| {f['label']} | {f['basis']} | {f['camels']} | {f['supervisor']} | {f['bank']} | {src} |")
+    path.write_text(head + "\n".join(rows) + "\n" + tail)
+
+
+if __name__ == "__main__":
+    write_docs()
+    print(f"docs/INDICATORS.md: {len(FLAGS)} indicators")
