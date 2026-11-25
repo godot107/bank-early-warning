@@ -45,6 +45,25 @@ of deposits. It needs no training, and it does poorly on 2008 (AUC 0.60), where 
 not that a 2022 analyst would have built this exact score. A model can only learn failure patterns it has
 already seen, and 2001–2021 had no failures of this kind.
 
+**Forward test, 2024–2026: the ranking held, the probabilities didn't** ([reports/FORWARD.md](reports/FORWARD.md),
+pre-registered in [docs/FORWARD_TEST.md](docs/FORWARD_TEST.md)). The model was frozen at the end of 2023 and scored
+on reports first public in 2024 or later. Ten banks failed in that window, through 2026-11-24.
+- **7 of 10 failed banks reached the Critical tier** (the riskiest 1%) before failing. Republic First (2024)
+  was #25 of about 4,660 through the rates-and-run lens.
+- Banks in the Critical tier were followed by a failure **about 30× as often** as the average bank: 13 of 606
+  bank-quarters vs a base rate of 0.07%.
+- **Missed:** three small banks (First National Bank of Lindsay, Pulaski Savings, Santa Anna National) never
+  reached High.
+- **Two predictions failed.**
+  - The combined score's ROC AUC was **0.79**, below the 0.85 written down beforehand (95% interval 0.63–0.99,
+    only 10 failures). The credit lens alone scored 0.84. The rates-and-run lens fell to 0.44 because many banks
+    still carried bond losses and didn't fail.
+  - The calibrated probability **under-predicted** (11.7 expected vs 25 observed), not over-predicted. It had been
+    fitted on 2021–2023, a period with only 19 failures and 2022's distorted scores. Its curve is so flat that the
+    riskiest banks still read about 0.1%.
+
+  Lesson: ranking survives a regime change much better than a probability does.
+
 **Leakage check.** A random split of bank-quarters scores ROC AUC 0.993, compared with 0.88 for the same
 model frozen at the end of 2007 and tested on the crisis. The random split lets later quarters of the same
 bank, and future failures, leak into training.

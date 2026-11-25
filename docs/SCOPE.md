@@ -9,6 +9,11 @@ are open today.
 1. **Nothing after 2023.** Call Reports are downloaded through 2023Q4, failures through 2023-12-31, and the
    last quarter that gets scored is 2022Q4 (for the 2023 case study). No model is applied to 2024+ data,
    and no current watch list is published. The constants are in `src/sources.py` and are tested.
+   **One exception, pre-registered:** the forward test (`docs/FORWARD_TEST.md`, `src/forward.py`) scores
+   reports from 2023 Q4 through 2025 Q3 with the model frozen at the end of 2023, and only after each
+   report's one-year outcome window has closed. Its data stays in `data/raw/forward`, separate from the
+   study. Results are published only as totals plus the named banks that failed. There are no per-bank rows
+   for survivors, not even pseudonyms, and nothing in SQL, Power BI or the chat.
 2. **Only banks that failed are named.** The modeling panel holds FDIC certificate numbers only, with no
    names. Names come from the FDIC failures table and are joined only for banks that actually failed. A
    bank that scored as risky but did *not* fail (a false positive) is never named, not even historically.

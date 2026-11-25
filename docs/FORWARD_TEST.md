@@ -4,6 +4,8 @@ Written and committed **before** any Call Report after 2023 Q4 or any failure af
 2023 Q4 report was already in the study data, but it had never been labeled, scored or used for training.
 Results go in `reports/FORWARD.md`, and this file is not edited after the run except to add a link to them.
 
+**Results:** [reports/FORWARD.md](../reports/FORWARD.md) (run 2026-11-24).
+
 ## Why
 
 Every result in the study so far is a backtest. It's walk-forward and leakage-controlled, but the methods were

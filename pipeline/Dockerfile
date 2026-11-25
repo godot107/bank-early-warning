@@ -9,6 +9,7 @@ RUN pip install -r /app/pipeline/requirements.txt
 COPY src /app/src
 COPY sql /app/sql
 COPY config /app/config
+COPY powerbi/base /app/powerbi/base
 COPY pipeline/run_step.py /app/pipeline/run_step.py
 RUN useradd -m runner && mkdir -p /app/data /app/reports /app/private && chown -R runner /app
 USER runner

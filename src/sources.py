@@ -37,6 +37,14 @@ LAST_OUTCOME_DATE = date(2023, 12, 31)   # last failure date we look at
 # A row is only labeled if its whole outcome window ends on or before LAST_OUTCOME_DATE, so the last
 # *scored* quarter is 2022Q4 for a 4-quarter horizon. No bank is scored on anything after 2023.
 
+# ---- Forward test (docs/FORWARD_TEST.md, pre-registered): model frozen at the end of 2023, scored on reports
+# first public in 2024+ whose outcome window closed by the as-of date. Kept apart from the study's data
+# (data/raw/forward); results are aggregates + failed banks only (never per-bank rows for survivors).
+FORWARD_FIRST_REPORT = date(2023, 12, 31)   # first report public in 2024 (2024-02-14)
+FORWARD_LAST_REPORT = date(2025, 9, 30)     # window closes 2026-11-14
+FORWARD_OUTCOME_ASOF = date(2026, 11, 24)   # failures list pulled on this date
+FORWARD_RAW = RAW / "forward"
+
 # ---- Label rules ---------------------------------------------------------------------------------------
 # Call Reports are due ~30 days after quarter end (35 for some filers); a reader sees quarter Q around
 # Q + 45 days. A failure inside that gap could not have been predicted from that report -> row dropped.

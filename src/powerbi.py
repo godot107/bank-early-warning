@@ -31,7 +31,7 @@ API = "https://api.powerbi.com/v1.0/myorg"
 FABRIC = "https://api.fabric.microsoft.com/v1"
 PBI_PROFILE = Path(os.environ.get("PBI_AZURE_CONFIG_DIR", Path.home() / ".azure-powerbi"))
 OUT = ROOT / "powerbi" / "report"
-BASE = ROOT.parent / "failed-bank-docai" / "powerbi" / "base"   # report.json/version.json/theme (sibling)
+BASE = ROOT / "powerbi" / "base"   # report.json/version.json/theme (vendored from the sibling project)
 SCHEMA = "https://developer.microsoft.com/json-schemas/fabric/item/report/definition"
 W, H = 1280, 720
 DATASET = "Bank Early Warning"
@@ -297,7 +297,7 @@ def text(page, key, x, y, w, h, runs):
     return visual(page, key, "textbox", x, y, w, h, objects={"general": [{"properties": {"paragraphs": paras}}]})
 
 
-def card(page, key, x, y, m, w=200, h=90):
+def card(page, key, x, y, m, w=200, h=88):
     return visual(page, key, "card", x, y, w, h, {"Values": [m]},
                   objects={"categoryLabels": [{"properties": {"fontSize": lit("9D")}}],
                            "labels": [{"properties": {"labelDisplayUnits": lit("1D"), "fontSize": lit("20D")}}]})
@@ -311,7 +311,7 @@ def slicer(page, key, x, y, w, h, t, c, title, default=None):
     return visual(page, key, "slicer", x, y, w, h, {"Values": [(col(t, c), title)]}, title=title, objects=objects)
 
 
-H1 = {"fontWeight": "bold", "fontSize": "18pt"}
+H1 = {"fontWeight": "bold", "fontSize": "16pt"}
 NOTE = {"fontSize": "9pt", "color": "#605E5C"}
 LINK = {"fontSize": "10pt", "color": "#0F6CBD", "fontWeight": "bold"}
 
@@ -319,25 +319,25 @@ LINK = {"fontSize": "10pt", "color": "#0F6CBD", "fontWeight": "bold"}
 def page_dashboard(chat_url: str):
     p = "dashboard"
     return p, "Bank early warning", [
-        text(p, "title", 16, 6, 980, 62, [[("Which banks looked most at risk, why, and what would help?", H1)],
+        text(p, "title", 16, 2, 980, 76, [[("Which banks looked most at risk, why, and what would help?", H1)],
              [("Public FDIC Call Report data, 2005-2022 reports. Banks that failed are named; all others are pseudonyms. "
                "Historical research only: not a rating of any bank today. Not affiliated with any agency.", NOTE)]]),
-        text(p, "chat", 1000, 12, 264, 50, [[("Ask the analyst (chat) →", LINK, chat_url)],
+        text(p, "chat", 1000, 8, 264, 64, [[("Ask the analyst (chat) →", LINK, chat_url)],
                                             [("Answers cite FDIC guidance and this data", NOTE)]]),
-        slicer(p, "quarter", 16, 72, 170, 70, B, "quarter", "Report quarter", default="'2022 Q4'"),
-        slicer(p, "state", 192, 72, 130, 70, B, "state", "State"),
-        slicer(p, "shock", 328, 72, 150, 70, "rate_shock", "bp", "What if rates rise (bp)"),
-        slicer(p, "dur", 484, 72, 150, 70, "duration", "years", "Securities duration (yrs)"),
-        slicer(p, "run", 640, 72, 150, 70, "deposit_run", "pct", "Uninsured deposits leave (%)"),
-        slicer(p, "def", 796, 72, 150, 70, "loan_defaults", "pct", "Loans default (%)"),
-        slicer(p, "lgd", 952, 72, 150, 70, "loss_given_default", "pct", "Loss given default (%)"),
-        card(p, "banks", 1108, 72, (meas(B, "Banks"), "Banks reporting"), w=156, h=70),
-        card(p, "critical", 16, 148, (meas(B, "Critical"), "Critical tier (riskiest 1%)"), w=200),
-        card(p, "hit", 222, 148, (meas(B, "Critical that failed within a year"), "...of which failed within a year"), w=200),
-        card(p, "expfail", 428, 148, (meas(B, "Expected failures"), "Expected failures next year (calibrated)"), w=200),
-        card(p, "expcost", 634, 148, (meas(B, "Expected cost to the fund ($M)"), "Expected cost to the fund, $M (banks within past-failure size)"), w=210),
-        card(p, "below2", 850, 148, (meas(B, "Below 2% under scenario"), "Scenario: capital at or below 2%"), w=205),
-        card(p, "run_fail", 1061, 148, (meas(B, "Can't cover the run"), "Scenario: cannot cover the run"), w=203),
+        slicer(p, "quarter", 16, 80, 170, 64, B, "quarter", "Report quarter", default="'2022 Q4'"),
+        slicer(p, "state", 192, 80, 130, 64, B, "state", "State"),
+        slicer(p, "shock", 328, 80, 150, 64, "rate_shock", "bp", "What if rates rise (bp)"),
+        slicer(p, "dur", 484, 80, 150, 64, "duration", "years", "Securities duration (yrs)"),
+        slicer(p, "run", 640, 80, 150, 64, "deposit_run", "pct", "Uninsured deposits leave (%)"),
+        slicer(p, "def", 796, 80, 150, 64, "loan_defaults", "pct", "Loans default (%)"),
+        slicer(p, "lgd", 952, 80, 150, 64, "loss_given_default", "pct", "Loss given default (%)"),
+        card(p, "banks", 1108, 80, (meas(B, "Banks"), "Banks reporting"), w=156, h=64),
+        card(p, "critical", 16, 150, (meas(B, "Critical"), "Critical tier (riskiest 1%)"), w=200),
+        card(p, "hit", 222, 150, (meas(B, "Critical that failed within a year"), "...of which failed within a year"), w=200),
+        card(p, "expfail", 428, 150, (meas(B, "Expected failures"), "Expected failures next year (calibrated)"), w=200),
+        card(p, "expcost", 634, 150, (meas(B, "Expected cost to the fund ($M)"), "Expected cost to the fund, $M (banks within past-failure size)"), w=210),
+        card(p, "below2", 850, 150, (meas(B, "Below 2% under scenario"), "Scenario: capital at or below 2%"), w=205),
+        card(p, "run_fail", 1061, 150, (meas(B, "Can't cover the run"), "Scenario: cannot cover the run"), w=203),
         table(p, "top5", 16, 244, 800, 222,
               {"Values": [(col(B, "rank_in_quarter"), "#"), (col(B, "bank"), "Bank"), (col(B, "state"), "St"),
                           (agg(B, "assets_m"), "Assets $M"), (meas(B, "Risk score"), "Score"), (col(B, "tier"), "Tier"),

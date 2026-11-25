@@ -1,0 +1,266 @@
+{
+  "setup": {
+    "reports": "2023-12-31..2025-09-30",
+    "quarters": 8,
+    "bank_quarters": 36538,
+    "outcome_asof": "2026-11-24",
+    "train_rows": 641831,
+    "train_failures": 2239,
+    "calibration_rows": 60172,
+    "calibration_failures": 19,
+    "failing_bank_quarters": 25
+  },
+  "auc": {
+    "risk_score": 0.788,
+    "credit_pct": 0.844,
+    "rate_pct": 0.439,
+    "risk_score_95ci_by_bank": [
+      0.628,
+      0.991
+    ]
+  },
+  "tiers": {
+    "critical_top1pct": {
+      "bank_quarters": 606,
+      "failed_within_1y": 13,
+      "recall": 0.52
+    },
+    "high_top5pct": {
+      "bank_quarters": 2937,
+      "failed_within_1y": 14,
+      "recall": 0.56
+    },
+    "elevated_top20pct": {
+      "bank_quarters": 11297,
+      "failed_within_1y": 17,
+      "recall": 0.68
+    }
+  },
+  "calibration": {
+    "by_report_year": {
+      "2023": {
+        "expected": 1.5,
+        "observed": 3
+      },
+      "2024": {
+        "expected": 6.0,
+        "observed": 9
+      },
+      "2025": {
+        "expected": 4.3,
+        "observed": 13
+      }
+    },
+    "total": {
+      "expected": 11.7,
+      "observed": 25,
+      "brier": 0.000684,
+      "brier_base_rate": 0.000692
+    }
+  },
+  "failed_banks": [
+    {
+      "bank": "Republic Bank (PHILADELPHIA, PA)",
+      "failed": "2024-04-26",
+      "assets_m": 5866.2,
+      "fdic_cost_m": 709.6,
+      "reports_scored": 1,
+      "best_score": 99.6,
+      "best_tier": "Critical",
+      "best_rank": 25,
+      "best_lens": "Rates & run",
+      "best_report": "2023-12-31",
+      "last_report": "2023-12-31",
+      "last_score": 99.6,
+      "last_tier": "Critical",
+      "last_lens": "Rates & run",
+      "last_pd_1y": 0.0005,
+      "first_high_public": "2024-02-14",
+      "lead_days_from_first_high": 72,
+      "banks_in_last_quarter": 4658
+    },
+    {
+      "bank": "First Nb Of Lindsay (LINDSAY, OK)",
+      "failed": "2024-10-18",
+      "assets_m": 107.8,
+      "fdic_cost_m": 45.1,
+      "reports_scored": 3,
+      "best_score": 61.7,
+      "best_tier": "Normal",
+      "best_rank": 2491,
+      "best_lens": "Credit",
+      "best_report": "2024-06-30",
+      "last_report": "2024-06-30",
+      "last_score": 61.7,
+      "last_tier": "Normal",
+      "last_lens": "Credit",
+      "last_pd_1y": 0.0003,
+      "first_high_public": null,
+      "lead_days_from_first_high": null,
+      "banks_in_last_quarter": 4610
+    },
+    {
+      "bank": "Pulaski Savings Bank (CHICAGO, IL)",
+      "failed": "2025-01-17",
+      "assets_m": 49.5,
+      "fdic_cost_m": 31.9,
+      "reports_scored": 4,
+      "best_score": 72.8,
+      "best_tier": "Normal",
+      "best_rank": 1935,
+      "best_lens": "Credit",
+      "best_report": "2024-09-30",
+      "last_report": "2024-09-30",
+      "last_score": 72.8,
+      "last_tier": "Normal",
+      "last_lens": "Credit",
+      "last_pd_1y": 0.0003,
+      "first_high_public": null,
+      "lead_days_from_first_high": null,
+      "banks_in_last_quarter": 4588
+    },
+    {
+      "bank": "Santa Anna National Bank (SANTA ANNA, TX)",
+      "failed": "2025-06-27",
+      "assets_m": 76.9,
+      "fdic_cost_m": 9.8,
+      "reports_scored": 6,
+      "best_score": 89.4,
+      "best_tier": "Elevated",
+      "best_rank": 747,
+      "best_lens": "Rates & run",
+      "best_report": "2024-12-31",
+      "last_report": "2025-03-31",
+      "last_score": 88.6,
+      "last_tier": "Elevated",
+      "last_lens": "Rates & run",
+      "last_pd_1y": 0.0004,
+      "first_high_public": null,
+      "lead_days_from_first_high": null,
+      "banks_in_last_quarter": 4536
+    },
+    {
+      "bank": "Metropolitan Capital B&T (CHICAGO, IL)",
+      "failed": "2026-01-30",
+      "assets_m": 261.2,
+      "fdic_cost_m": 19.6,
+      "reports_scored": 8,
+      "best_score": 99.9,
+      "best_tier": "Critical",
+      "best_rank": 7,
+      "best_lens": "Credit",
+      "best_report": "2025-09-30",
+      "last_report": "2025-09-30",
+      "last_score": 99.9,
+      "last_tier": "Critical",
+      "last_lens": "Credit",
+      "last_pd_1y": 0.0006,
+      "first_high_public": "2024-02-14",
+      "lead_days_from_first_high": 716,
+      "banks_in_last_quarter": 4452
+    },
+    {
+      "bank": "Community Bank And Trust - West Georgia (LAGRANGE, GA)",
+      "failed": "2026-05-01",
+      "assets_m": 305.7,
+      "fdic_cost_m": 97.3,
+      "reports_scored": 8,
+      "best_score": 99.7,
+      "best_tier": "Critical",
+      "best_rank": 18,
+      "best_lens": "Credit",
+      "best_report": "2025-06-30",
+      "last_report": "2025-09-30",
+      "last_score": 99.7,
+      "last_tier": "Critical",
+      "last_lens": "Credit",
+      "last_pd_1y": 0.0005,
+      "first_high_public": "2024-02-14",
+      "lead_days_from_first_high": 807,
+      "banks_in_last_quarter": 4452
+    },
+    {
+      "bank": "Kentland Fs&La (KENTLAND, IN)",
+      "failed": "2026-07-10",
+      "assets_m": 3.8,
+      "fdic_cost_m": 1.2,
+      "reports_scored": 8,
+      "best_score": 100.0,
+      "best_tier": "Critical",
+      "best_rank": 2,
+      "best_lens": "Credit",
+      "best_report": "2025-09-30",
+      "last_report": "2025-09-30",
+      "last_score": 100.0,
+      "last_tier": "Critical",
+      "last_lens": "Credit",
+      "last_pd_1y": 0.0006,
+      "first_high_public": "2024-02-14",
+      "lead_days_from_first_high": 877,
+      "banks_in_last_quarter": 4452
+    },
+    {
+      "bank": "Small Business Bank (LENEXA, KS)",
+      "failed": "2026-07-17",
+      "assets_m": 72.9,
+      "fdic_cost_m": 5.7,
+      "reports_scored": 8,
+      "best_score": 99.1,
+      "best_tier": "Critical",
+      "best_rank": 66,
+      "best_lens": "Credit",
+      "best_report": "2025-09-30",
+      "last_report": "2025-09-30",
+      "last_score": 99.1,
+      "last_tier": "Critical",
+      "last_lens": "Credit",
+      "last_pd_1y": 0.0004,
+      "first_high_public": "2025-05-15",
+      "lead_days_from_first_high": 428,
+      "banks_in_last_quarter": 4452
+    },
+    {
+      "bank": "Nano Banc (IRVINE, CA)",
+      "failed": "2026-09-25",
+      "assets_m": 908.5,
+      "fdic_cost_m": null,
+      "reports_scored": 8,
+      "best_score": 99.9,
+      "best_tier": "Critical",
+      "best_rank": 8,
+      "best_lens": "Credit",
+      "best_report": "2025-09-30",
+      "last_report": "2025-09-30",
+      "last_score": 99.9,
+      "last_tier": "Critical",
+      "last_lens": "Credit",
+      "last_pd_1y": 0.0005,
+      "first_high_public": "2025-08-14",
+      "lead_days_from_first_high": 407,
+      "banks_in_last_quarter": 4452
+    },
+    {
+      "bank": "Tioga-Franklin Savings Bank (PHILADELPHIA, PA)",
+      "failed": "2026-08-21",
+      "assets_m": 71.7,
+      "fdic_cost_m": null,
+      "reports_scored": 8,
+      "best_score": 99.6,
+      "best_tier": "Critical",
+      "best_rank": 25,
+      "best_lens": "Credit",
+      "best_report": "2024-09-30",
+      "last_report": "2025-09-30",
+      "last_score": 99.6,
+      "last_tier": "Critical",
+      "last_lens": "Credit",
+      "last_pd_1y": 0.0005,
+      "first_high_public": "2024-02-14",
+      "lead_days_from_first_high": 919,
+      "banks_in_last_quarter": 4452
+    }
+  ],
+  "deviations": [
+    "The FDIC API failures table ends 2026-07-17. 2 later closing(s) were taken from the FDIC's published failed bank list: Nano Banc (2026-09-25), Tioga-Franklin Savings Bank (2026-08-21). Their assets and cost come from the bank's last report, not the FDIC's estimate (not yet published in the API)."
+  ]
+}

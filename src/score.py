@@ -116,6 +116,22 @@ def walk_forward_scores(panel: pd.DataFrame) -> pd.DataFrame:
     return pd.concat(out)
 
 
+def risk_columns(panel: pd.DataFrame) -> pd.DataFrame:
+    """Risk score (in place): the worse of two within-quarter percentiles, credit model and rates-and-run lens.
+    Shared by the dashboard (build) and the forward test (src/forward.py)."""
+    q = panel["REPDTE"]
+    rate = (panel["unrealized_loss_equity"].clip(lower=0) * panel["uninsured_share"]).fillna(0)
+    panel["credit_pct"] = 100 * panel["credit_prob"].groupby(q).rank(pct=True)
+    panel["rate_pct"] = 100 * rate.groupby(q).rank(pct=True, method="max")
+    panel.loc[rate <= 0, "rate_pct"] = 0.0
+    panel["risk_score"] = panel[["credit_pct", "rate_pct"]].max(axis=1).round(1)
+    panel["lens"] = np.where(panel["rate_pct"] > panel["credit_pct"], "Rates & run", "Credit")
+    panel["tier"] = panel["risk_score"].map(tier)
+    panel["rank_in_quarter"] = (panel.sort_values(["risk_score", "credit_prob"], ascending=False)
+                                .groupby("REPDTE").cumcount() + 1)
+    return panel
+
+
 def build() -> dict:
     panel = pd.read_parquet(PROCESSED / "panel.parquet")
     panel = panel[(panel["REPDTE"] >= FIRST) & (panel["REPDTE"] <= LAST)].copy()
@@ -142,17 +158,7 @@ def build() -> dict:
     panel["htm_pushes_below_2pct"] = ((panel["htm_adjusted_equity"] <= 0.02) & (panel["equity_ratio"] > 0.02)).astype(float)
     panel["cre_conc_flag"] = ((panel["cre_to_capital"] >= 3) & (cre_growth >= 0.5)).astype(float)
 
-    # scores
-    q = panel["REPDTE"]
-    rate = (panel["unrealized_loss_equity"].clip(lower=0) * panel["uninsured_share"]).fillna(0)
-    panel["credit_pct"] = 100 * panel["credit_prob"].groupby(q).rank(pct=True)
-    panel["rate_pct"] = 100 * rate.groupby(q).rank(pct=True, method="max")
-    panel.loc[rate <= 0, "rate_pct"] = 0.0
-    panel["risk_score"] = panel[["credit_pct", "rate_pct"]].max(axis=1).round(1)
-    panel["lens"] = np.where(panel["rate_pct"] > panel["credit_pct"], "Rates & run", "Credit")
-    panel["tier"] = panel["risk_score"].map(tier)
-    panel["rank_in_quarter"] = (panel.sort_values(["risk_score", "credit_prob"], ascending=False)
-                                .groupby("REPDTE").cumcount() + 1)
+    risk_columns(panel)
 
     # capital cushion (Tier 1 leverage x assets approximates Tier 1 capital; tangible equity ~ Tier 1)
     asset = num("ASSET")

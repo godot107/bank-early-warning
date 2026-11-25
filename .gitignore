@@ -7,4 +7,5 @@ private/
 *.parquet
 .ipynb_checkpoints/
 .env
-powerbi/
+powerbi/*
+!powerbi/base/
