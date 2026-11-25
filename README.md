@@ -11,6 +11,19 @@ still worked when Silicon Valley Bank, Signature Bank and First Republic failed 
 
 ## The short answer (first pass, `reports/RESULTS.md`)
 
+> **Why not accuracy?** Bank failures are rare: about 1 in 300 bank-quarters even in 2008–2012, and 1 in 1,500
+> in 2024–2025. A model that never predicts a failure is **99.9% accurate and useless**. So every result here
+> asks something harder:
+> - **ROC AUC:** pick a bank that failed and one that didn't; how often does the failed one score riskier?
+>   Guessing gives 0.5.
+> - **Recall in the riskiest 1%:** what share of the failures did the top tier catch?
+> - **Lift:** how much more often a flagged bank failed than an average one.
+>
+> The models weight each failure as heavily as all the survivors combined (`class_weight="balanced"`). Tiers are
+> percentiles within each quarter, so there's always a top 1% to check. Probabilities are calibrated back to real
+> failure rates and compared with simply predicting the base rate. Training-free rules such as the Texas ratio are
+> judged the same way.
+
 **For the 2008–2012 wave: yes, and simple rules did as well as models.** Banks that failed had rising bad
 loans, shrinking capital and losses for quarters beforehand. The models below are tested year by year and
 retrained only on outcomes already known at each prediction date.
