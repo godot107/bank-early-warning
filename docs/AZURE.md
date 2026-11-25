@@ -49,3 +49,9 @@ run with a readable message and logs to SQL.
 
 Costs that can't be tagged: compute for the shared `loandesk` database (free offer) and Foundry model tokens on the
 shared account. They're small, and they're attributed through `ews.pipeline_log` and the agent's per-answer cost.
+
+**First full cloud run, 2026-11-24 (run 26e471e3):** fetch (28 s), validate_raw (6/6 gates), build (17 min on 2 vCPU),
+validate_model (7/7), load (4/4: SQL counts match the build). All passed, with Power BI publishing off until the job
+identity has workspace access. The run before it showed the failure path working for real: the load step hit a SQL
+permission error, the job retried once, and Data Factory stopped with a message pointing to ews.pipeline_log. The
+fix was to apply schema changes at deploy time as the operator, so the job identity only loads data.
