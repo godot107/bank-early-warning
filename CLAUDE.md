@@ -59,7 +59,7 @@ EWS_LOCAL=1 .venv/bin/python pipeline/run_step.py <step>   # same steps + gates 
   `src/panel.py` (feature lists).
 - Public framing is neutral: personal research, with agencies named only as data sources. Pass
   `tools/neutral_check.sh` before committing.
-- Local git only, no remote yet. Ask before creating a GitHub repo.
+- PUBLIC on GitHub since 2026-11-25: github.com/godot107/bank-early-warning (main only; a local backup/pre-history-scrub branch holds pre-scrub history, never push it). Run tools/neutral_check.sh and the deployment-id scan before every push.
 - Azure (2026-11-24): lives in the sibling's `rg-failed-bank-docai-dev` (owner's choice): schema `ews` in its free-offer
   `loandesk` DB, agent in its Foundry project `loan-desk` (gpt-4.1-mini), own Function App `func-ews-*` + storage
   (tag project=bank-early-warning), Entra app `ews-bank-risk-analyst`. Power BI workspace `bank-early-warning`
