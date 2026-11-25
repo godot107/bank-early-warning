@@ -364,10 +364,10 @@ def text(page, key, x, y, w, h, runs):
     return visual(page, key, "textbox", x, y, w, h, objects={"general": [{"properties": {"paragraphs": paras}}]})
 
 
-def card(page, key, x, y, m, w=200, h=88):
+def card(page, key, x, y, m, w=200, h=88, font=20):
     return visual(page, key, "card", x, y, w, h, {"Values": [m]},
                   objects={"categoryLabels": [{"properties": {"fontSize": lit("9D")}}],
-                           "labels": [{"properties": {"labelDisplayUnits": lit("1D"), "fontSize": lit("20D")}}]})
+                           "labels": [{"properties": {"labelDisplayUnits": lit("1D"), "fontSize": lit(f"{font}D")}}]})
 
 
 def slicer(page, key, x, y, w, h, t, c, title, default=None):
@@ -375,7 +375,7 @@ def slicer(page, key, x, y, w, h, t, c, title, default=None):
                "selection": [{"properties": {"singleSelect": lit("true")}}]}
     if default is not None:
         objects["general"] = [{"properties": {"filter": {"filter": where_in(t, c, [default])}}}]
-    return visual(page, key, "slicer", x, y, w, h, {"Values": [(col(t, c), title)]}, title=title, objects=objects)
+    return visual(page, key, "slicer", x, y, w, h, {"Values": [(col(t, c), title)]}, objects=objects)   # header = label
 
 
 H1 = {"fontWeight": "bold", "fontSize": "16pt"}
@@ -391,7 +391,7 @@ def page_dashboard(chat_url: str):
                "Historical research only: not a rating of any bank today. Not affiliated with any agency.", NOTE)]]),
         text(p, "chat", 1000, 8, 264, 64, [[("Ask the analyst (chat) →", LINK, chat_url)],
                                             [("Answers cite FDIC guidance and this data", NOTE)]]),
-        slicer(p, "quarter", 16, 80, 170, 64, B, "quarter", "Report quarter", default="'2022 Q4'"),
+        slicer(p, "quarter", 16, 80, 170, 64, B, "quarter", "Report quarter", default=f"'{os.environ.get('PBI_DEFAULT_QUARTER', '2022 Q4')}'"),
         slicer(p, "state", 192, 80, 130, 64, B, "state", "State"),
         slicer(p, "shock", 328, 80, 150, 64, "rate_shock", "bp", "What if rates rise (bp)"),
         slicer(p, "dur", 484, 80, 150, 64, "duration", "years", "Securities duration (yrs)"),
@@ -405,30 +405,30 @@ def page_dashboard(chat_url: str):
         card(p, "expcost", 634, 150, (meas(B, "Expected cost to the fund ($M)"), "Expected cost to the fund, $M (banks within past-failure size)"), w=210),
         card(p, "below2", 850, 150, (meas(B, "Below 2% under scenario"), "Scenario: capital at or below 2%"), w=205),
         card(p, "run_fail", 1061, 150, (meas(B, "Can't cover the run"), "Scenario: cannot cover the run"), w=203),
-        table(p, "top5", 16, 244, 800, 222,
-              {"Values": [(col(B, "rank_in_quarter"), "#"), (col(B, "bank"), "Bank"), (col(B, "state"), "St"),
+        table(p, "top5", 16, 244, 800, 240,
+              {"Values": [(col(B, "rank_in_quarter"), "#"), (col(B, "bank"), "Bank"), (col(B, "detail_url"), "Detail"),
+                          (col(B, "state"), "St"),
                           (agg(B, "assets_m"), "Assets $M"), (meas(B, "Risk score"), "Score"), (col(B, "tier"), "Tier"),
                           (col(B, "lens"), "Lens"), (meas(B, "Failure probability (1y)"), "Fail prob."),
                           (col(B, "driver_1"), "Main reason"), (col(B, "top_red_flag"), "Worst red flag"),
-                          (meas(B, "Defaulted loans to fail ($M)"), "Defaults to fail $M"), (col(B, "outcome"), "What happened"),
-                          (col(B, "detail_url"), "Detail")]},
+                          (meas(B, "Defaulted loans to fail ($M)"), "Defaults to fail $M"), (col(B, "outcome"), "What happened")]},
               objects={**NO_TOTALS, **URL_ICON},
               title="Top 5 banks at risk this quarter (click a row to see its red flags and actions)",
               filters=[filt_le("top5", B, "rank_in_quarter", "5L")], sort=(col(B, "rank_in_quarter"), "Ascending")),
-        table(p, "cost5", 822, 244, 442, 222,
-              {"Values": [(col(B, "rank_expected_loss"), "#"), (col(B, "bank"), "Bank"),
+        table(p, "cost5", 822, 244, 442, 240,
+              {"Values": [(col(B, "rank_expected_loss"), "#"), (col(B, "bank"), "Bank"), (col(B, "detail_url"), "Detail"),
                           (meas(B, "Failure probability (1y)"), "Fail prob."), (meas(B, "Loss rate if failed"), "Loss if failed"),
-                          (meas(B, "Expected cost to the fund ($M)"), "Expected cost $M"), (col(B, "detail_url"), "Detail")]},
+                          (meas(B, "Expected cost to the fund ($M)"), "Expected cost $M")]},
               objects={**NO_TOTALS, **URL_ICON},
               title="Where the insurance fund's money is most at risk (top 5 by expected cost)",
               filters=[filt_le("cost5", B, "rank_expected_loss", "5L")], sort=(col(B, "rank_expected_loss"), "Ascending")),
-        table(p, "actions", 16, 472, 640, 240,
+        table(p, "actions", 16, 490, 640, 222,
               {"Values": [(col("indicator", "label"), "Red flag"), (col("indicator", "camels"), "CAMELS"), (col("indicator", "basis"), "Basis"),
                           (col("indicator", "supervisor"), "What a supervisor typically does"),
                           (col("indicator", "bank_action"), "What the bank can do"), (meas("flag", "Flags"), "Banks")]},
               title="Remediation: supervisory steps and bank actions for the flags shown",
               sort=(meas("flag", "Flags"), "Descending")),
-        table(p, "scenario", 662, 472, 602, 240,
+        table(p, "scenario", 662, 490, 602, 222,
               {"Values": [(col(B, "bank"), "Bank"), (col(B, "tier"), "Tier"), (meas(B, "Scenario capital ratio"), "Capital after scenario"),
                           (meas(B, "Scenario status"), "Status"), (meas(B, "Run shortfall ($M)"), "Run shortfall $M"),
                           (meas(B, "Defaulted loans to fail (% of loans)"), "Defaults to fail (% loans)")]},
@@ -449,17 +449,17 @@ def page_detail(chat_url: str):
                "not public: the finest grain is each loan book in the quarterly report.", NOTE)]]),
         text(p, "chat", 1000, 8, 264, 64, [[("Ask the analyst for a remediation plan →", LINK, chat_url)],
                                            [("It drafts phases from these flags and loan books", NOTE)]]),
-        visual(p, "bank", "slicer", 16, 80, 330, 64, {"Values": [(col(B, "bank"), "Bank")]}, title="Bank", objects=search),
-        visual(p, "quarter", "slicer", 352, 80, 170, 64, {"Values": [(col("detail_quarter", "quarter"), "Quarter")]},
-               title="Quarter (flags and loan book)", objects={k: v for k, v in search.items() if k != "general"}),
-        card(p, "name", 528, 80, (meas(B, "Detail bank"), "Bank"), w=300, h=64),
-        card(p, "q", 834, 80, (meas(B, "Detail quarter"), "Quarter shown"), w=130, h=64),
-        card(p, "outcome", 970, 80, (meas(B, "Detail outcome"), "What happened"), w=294, h=64),
-        card(p, "score", 16, 150, (meas(B, "Detail risk score"), "Risk score"), w=200, h=80),
-        card(p, "tier", 222, 150, (meas(B, "Detail tier"), "Tier"), w=200, h=80),
-        card(p, "pd", 428, 150, (meas(B, "Detail failure probability"), "Failure probability (1y)"), w=200, h=80),
-        card(p, "lev", 634, 150, (meas(B, "Detail Tier 1 leverage"), "Tier 1 leverage ratio"), w=200, h=80),
-        card(p, "dtf", 840, 150, (meas(B, "Detail defaulted loans to fail ($M)"), "Defaulted loans to reach 2% capital, $M"), w=424, h=80),
+        visual(p, "bank", "slicer", 16, 80, 330, 64, {"Values": [(col(B, "bank"), "Bank")]}, objects=search),
+        visual(p, "quarter", "slicer", 352, 80, 170, 64, {"Values": [(col("detail_quarter", "quarter"), "Quarter (flags, loans)")]},
+               objects={k: v for k, v in search.items() if k != "general"}),
+        card(p, "name", 528, 80, (meas(B, "Detail bank"), "Bank"), w=380, h=68, font=12),
+        card(p, "q", 914, 80, (meas(B, "Detail quarter"), "Quarter shown"), w=120, h=68, font=12),
+        card(p, "outcome", 1040, 80, (meas(B, "Detail outcome"), "What happened"), w=224, h=68, font=12),
+        card(p, "score", 16, 152, (meas(B, "Detail risk score"), "Risk score"), w=200, h=80, font=16),
+        card(p, "tier", 222, 152, (meas(B, "Detail tier"), "Tier"), w=200, h=80, font=16),
+        card(p, "pd", 428, 152, (meas(B, "Detail failure probability"), "Failure probability (1y)"), w=200, h=80, font=16),
+        card(p, "lev", 634, 152, (meas(B, "Detail Tier 1 leverage"), "Tier 1 leverage ratio"), w=200, h=80, font=16),
+        card(p, "dtf", 840, 152, (meas(B, "Detail defaulted loans to fail ($M)"), "Defaulted loans to reach 2% capital, $M"), w=424, h=80, font=16),
         table(p, "loans", 16, 236, 640, 220,
               {"Values": [(col("loan_type", "label"), "Loan book"), (meas(B, "Loan balance ($M)"), "Balance $M"),
                           (meas(B, "Noncurrent ($M)"), "Noncurrent $M"), (meas(B, "Noncurrent % of book"), "Noncurrent %"),

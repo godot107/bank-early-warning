@@ -87,6 +87,9 @@ bank, and future failures, leak into training.
 A Power BI report answers *"Which banks looked most at risk, why, and what would help?"* for any quarter from 2005
 to 2022 ([docs/DASHBOARD.md](docs/DASHBOARD.md)):
 
+![Dashboard, 2008 Q4: 176 banks in the Critical tier, 22% of which failed within a year](docs/img/dashboard.png)
+
+
 - **Risk score (0–100) and tier.** The score is the worse of the credit model and the rates-and-run lens.
   Tiers: Critical = riskiest 1%, High = top 5%, Elevated = top 20%. In 2008 Q4, 22% of the 176 Critical banks
   failed within a year, against a base rate of about 0.35%.
@@ -105,6 +108,8 @@ to 2022 ([docs/DASHBOARD.md](docs/DASHBOARD.md)):
   run, and lists the weakest. Example: at 2022 Q4, with +300 bp, a 6-year duration and 25% of uninsured
   deposits leaving, 1,334 of 4,773 banks fall to 2% or below on a market-value basis.
 
+![Bank detail page, opened from a chat link: Corus Bank, 2008 Q4](docs/img/bank_detail.png)
+
 A **chat analyst** (an Azure AI Foundry agent behind Entra sign-in) answers questions about the same data and
 the guidance behind it, from 20 primary sources:
 - the PCA statute, rules and FDIC manuals;
@@ -122,6 +127,11 @@ What it does:
 - **Hand-off.** Each answer can be downloaded with its evidence, the exact rows the tools returned, as CSV or JSON.
 - **Checks.** Every quote, figure and link is matched against those rows, and an unverified link is never
   clickable.
+
+<details><summary>Example: a remediation plan, with links and evidence downloads (screenshot)</summary>
+
+![Chat answer: remediation plan for Corus Bank, 2008 Q4](docs/img/chat_remediation_plan.png)
+</details>
 
 A fixed evaluation (`tools/ask_eval.py`, 17 questions) covers accuracy, refusing to unmask anonymized banks,
 declining to name a bank as "likely to fail", declining investment advice, and ignoring an injected link.
