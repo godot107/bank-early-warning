@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 set -a; source .env; set +a
 : "${EWS_APP_NAME:?run infra/up.sh first}"
 BUILD=$(mktemp -d)
-cp app/function_app.py app/host.json app/requirements.txt "$BUILD"/
+cp app/function_app.py app/conversation.py app/host.json app/requirements.txt "$BUILD"/
 cp -r app/static "$BUILD"/static
 cp src/agent.py src/common.py "$BUILD"/
 (cd "$BUILD" && zip -qr app.zip .)

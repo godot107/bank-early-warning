@@ -57,5 +57,6 @@ BankFind data. That's why the page and the chat present the study as historical 
 `src/agent.py` is the Foundry agent `bank-risk-analyst` (gpt-4.1-mini). It has 9 fixed read-only queries,
 including `scenario`, which runs the same math as the page in SQL, plus full-text search over 989 passages of
 guidance (`src/guidance.py`). Every quote and every figure in an answer is checked against the tool results, and
-the page shows the result. Sign-in uses Entra ID, with a cap of 30 questions per person per day. Each answer
+the page shows the result. Chat history is kept server-side, so a client can't forge earlier answers
+(`docs/SECURITY.md`). Sign-in uses Entra ID, with a cap of 30 questions per person per day. Each answer
 costs about $0.002.

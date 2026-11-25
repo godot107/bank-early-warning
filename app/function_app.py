@@ -2,7 +2,9 @@
 
 One Azure Functions app (Flex Consumption, Python 3.12):
     GET  /analyst      the chat page (static/index.html); the Power BI page links here
-    POST /api/ask      {"question": "...", "history": [{"role","content"}...]} -> answer, tool calls, checks, cost
+    POST /api/ask      {"question": "...", "conversation": "<id from the last answer>"} -> answer, conversation, checks, cost
+                       Earlier turns are kept server-side (app/conversation.py); a client-sent "history" is ignored,
+                       so nobody can forge what the analyst "said" before.
     GET  /api/health
 Sign-in: App Service Authentication (Entra ID) in front of every route.
 Identity to Azure: the app's managed identity (Foundry agent, Azure SQL read-only user on schema ews, app storage).
@@ -19,6 +21,8 @@ import time
 from pathlib import Path
 
 import azure.functions as func
+
+import conversation
 
 app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)   # Entra auth is enforced by the platform
 _local = threading.local()
@@ -40,6 +44,13 @@ def _credential():
         from azure.identity import DefaultAzureCredential
         c = _local.cred = DefaultAzureCredential()
     return c
+
+
+def _conversations():
+    s = getattr(_local, "conversations", None)
+    if s is None:
+        s = _local.conversations = conversation.TableStore(os.environ["APP_STORAGE_ACCOUNT"], _credential())
+    return s
 
 
 def _conn():
@@ -108,15 +119,24 @@ def ask(req: func.HttpRequest) -> func.HttpResponse:
         return _json({"error": "empty question"}, 400)
     if len(q) > MAX_Q:
         return _json({"error": f"questions are limited to {MAX_Q} characters"}, 400)
-    history = [h for h in (body.get("history") or [])[-6:] if isinstance(h, dict)]
+    if "history" in body:
+        logging.warning("ASK_IGNORED_HISTORY %s", pid(uid))   # old page or a forged-history attempt
     if _count_question(uid) > DAILY:
         return _json({"error": f"daily limit reached ({DAILY} questions per person per day)"}, 429)
     from agent import ask as agent_ask
+    store, user = _conversations(), pid(uid)
+    cid, history = conversation.load(store, user, body.get("conversation"))
     try:
         r = agent_ask(q, history=history, conn=_conn(), verbose=False)
     except Exception as e:  # noqa: BLE001
         logging.exception("ask failed")
         return _json({"error": f"the analyst couldn't answer right now ({type(e).__name__}); try again in a minute"}, 502)
+    if r["status"] == "completed":
+        try:
+            conversation.save(store, user, cid, history, q, r["answer"])
+        except Exception:  # noqa: BLE001 - the answer still goes out; the next question starts fresh
+            logging.exception("conversation save failed")
+    r["conversation"] = cid
     r["seconds"] = round(time.time() - t0, 2)
     logging.warning("ASK_EVENT %s", json.dumps({
         "user": pid(uid), "seconds": r["seconds"], "status": r["status"], "usd": r["usd"],

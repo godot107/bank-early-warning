@@ -62,6 +62,12 @@ resource usage 'Microsoft.Storage/storageAccounts/tableServices/tables@2023-05-0
   name: 'usage'
 }
 
+// chat turns kept server-side so a client can't forge the analyst's earlier answers (app/conversation.py)
+resource conversations 'Microsoft.Storage/storageAccounts/tableServices/tables@2023-05-01' = {
+  parent: tableService
+  name: 'conversations'
+}
+
 resource appi 'Microsoft.Insights/components@2020-02-02' = {
   name: 'appi-ews-${suffix}'
   location: location

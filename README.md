@@ -74,6 +74,11 @@ quote and figure is checked against what its tools returned. It passes 10 of 10 
 (`tools/ask_eval.py`, about $0.03 per run), including refusing to unmask anonymized banks and declining to name
 a bank as "likely to fail next year".
 
+**Security: built to assume the model will be fooled** ([docs/SECURITY.md](docs/SECURITY.md)). The analyst's
+database identity can only read, so "delete the tables" fails in SQL whatever the model says. The model picks from
+fixed queries with clamped, parameterized arguments and never writes SQL. The pseudonym key isn't anywhere the
+chat can reach. Chat history is kept server-side, so a user can't forge what the analyst "said" earlier.
+
 **On "the FDIC stepping in":** before a bank fails, the tools are supervisory: exams, MOUs, consent orders,
 Prompt Corrective Action, and marketing the bank to acquirers. Since 1991 the FDIC must choose the least
 costly resolution, and the systemic-risk exception (used in March 2023) applies only once a bank is in

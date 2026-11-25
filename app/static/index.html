@@ -50,7 +50,7 @@
 </form>
 <script>
 const log = document.getElementById('log'), form = document.getElementById('f'), q = document.getElementById('q'), send = document.getElementById('send');
-const history = [];
+let conversation = null;   // opaque id; the turns themselves stay on the server
 function add(cls, text) { const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text; log.appendChild(d); d.scrollIntoView({behavior:'smooth', block:'end'}); return d; }
 function meta(div, r) {
   const m = document.createElement('div'); m.className = 'meta';
@@ -67,10 +67,10 @@ async function ask(text) {
   add('user', text); send.disabled = true;
   const wait = add('', 'Looking it up…');
   try {
-    const res = await fetch('/api/ask', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({question:text, history})});
+    const res = await fetch('/api/ask', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({question:text, conversation})});
     const r = await res.json();
     wait.textContent = r.error ? ('Sorry: ' + r.error) : r.answer;
-    if (!r.error) { meta(wait, r); history.push({role:'user', content:text}, {role:'assistant', content:r.answer}); }
+    if (!r.error) { meta(wait, r); conversation = r.conversation || null; }
   } catch (e) { wait.textContent = 'Network error; try again.'; }
   send.disabled = false; q.focus();
 }
