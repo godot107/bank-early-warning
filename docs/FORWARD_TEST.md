@@ -1,6 +1,7 @@
 # Forward test: 2024–2025 failures, model frozen at the end of 2023
 
-Written and committed **before** any Call Report after 2023 Q3 or any failure after 2023 was downloaded.
+Written and committed **before** any Call Report after 2023 Q4 or any failure after 2023 was downloaded. The
+2023 Q4 report was already in the study data, but it had never been labeled, scored or used for training.
 Results go in `reports/FORWARD.md`, and this file is not edited after the run except to add a link to them.
 
 ## Why
