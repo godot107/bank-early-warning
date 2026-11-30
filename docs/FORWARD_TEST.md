@@ -5,6 +5,8 @@ Written and committed **before** any Call Report after 2023 Q4 or any failure af
 Results go in `reports/FORWARD.md`, and this file is not edited after the run except to add a link to them.
 
 **Results:** [reports/FORWARD.md](../reports/FORWARD.md) (run 2026-11-24).
+**Addendum** (closings after the outcome cutoff; a case study that changes none of the results):
+[reports/FORWARD_POST.md](../reports/FORWARD_POST.md) (`src/forward_post.py`, added 2026-11-30).
 
 ## Why
 

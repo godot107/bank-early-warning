@@ -49,7 +49,10 @@ EWS_LOCAL=1 .venv/bin/python pipeline/run_step.py <step>   # same steps + gates 
   exception: the forward test (`src/forward.py fetch|run`, docs/FORWARD_TEST.md). It uses reports 2023Q4–2025Q3
   with closed outcome windows and a model frozen at the end of 2023, and publishes only totals plus named failed
   banks. Its data stays in data/raw/forward, and none of it goes to SQL, Power BI or the chat. The FDIC API
-  failures table lags the published bank list, so recent closings are merged from data/raw/fdic_list/banklist.csv. **Name failed banks
+  failures table lags the published bank list, so recent closings are merged from data/raw/fdic_list/banklist.csv.
+  Addendum `src/forward_post.py fetch|run` (data/raw/forward_post, reports/FORWARD_POST.md): closings AFTER the
+  outcome cutoff, scored with the same frozen model on every report public before the closing (incl. post-2025Q3);
+  named failed banks only, no metrics, never merged into the pre-registered numbers. **Name failed banks
   only.** The panel has no names, and false positives are never named.
 - Labels are as-of: report date + 45-day lag, then a 365-day window. Train only on rows whose window
   closed before the test rows were public (`src/split.py`). The random split is a leaky contrast only.

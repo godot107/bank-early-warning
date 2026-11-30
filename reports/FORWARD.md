@@ -41,6 +41,12 @@ Lead days count from the first report public in 2024 or later at High or above. 
 
 - The FDIC API failures table ends 2026-07-17. 2 later closing(s) were taken from the FDIC's published failed bank list: Nano Banc (2026-09-25), Tioga-Franklin Savings Bank (2026-08-21). Their assets and cost come from the bank's last report, not the FDIC's estimate (not yet published in the API).
 
+## Closings after the outcome cutoff (addendum, not in the results above)
+
+These banks closed after 2026-11-24, so the pre-registered run scored them as survivors. Every number above is unchanged. Details in [FORWARD_POST.md](FORWARD_POST.md).
+
+- **United Fidelity Bank, fsb (Evansville, IN)**, closed 2026-11-27. Best in the pre-registered window: 84.1, Elevated (#1,175 of 4,589, 2024-09-30); none of those reports had the closing within its one-year window, so the AUC and recall above are unaffected. Last report before the closing (2026-09-30, public 2026-11-14, 4 report(s) after the window): 100.0, Critical (#1 of 4,284, Credit).
+
 ## By report year (calibration)
 
 | Report year | Expected | Observed |

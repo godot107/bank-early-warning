@@ -242,6 +242,24 @@ def write_markdown(r: dict) -> None:
             L.append(f"| {b['bank']} | {b['failed']} | {b['assets_m']} | 0 | {b['note']} | | | |")
     if r["deviations"]:
         L += ["", "## Deviations from the pre-registration", "", *[f"- {d}" for d in r["deviations"]]]
+    post = REPORTS / "forward_post.json"
+    if post.exists():   # closings after the outcome cutoff: logged here, never merged into the numbers above
+        pr = json.loads(post.read_text())
+        L += ["", "## Closings after the outcome cutoff (addendum, not in the results above)", "",
+              f"These banks closed after {pr['outcome_cutoff']}, so the pre-registered run scored them as survivors. "
+              "Every number above is unchanged. Details in [FORWARD_POST.md](FORWARD_POST.md).", ""]
+        for b in pr["banks"]:
+            pre = [x for x in b["reports"] if x["in_preregistered_window"]]
+            after = [x for x in b["reports"] if not x["in_preregistered_window"]]
+            best_pre = max(pre, key=lambda x: x["risk_score"]) if pre else None
+            last = b["reports"][-1] if b["reports"] else None
+            L.append(f"- **{b['bank']}**, closed {b['failed']}. " +
+                     (f"Best in the pre-registered window: {best_pre['risk_score']}, {best_pre['tier']} "
+                      f"(#{best_pre['rank']:,} of {best_pre['of']:,}, {best_pre['report']}); none of those reports had "
+                      "the closing within its one-year window, so the AUC and recall above are unaffected. " if best_pre else "") +
+                     (f"Last report before the closing ({last['report']}, public {last['public']}, {len(after)} report(s) after "
+                      f"the window): {last['risk_score']}, {last['tier']} (#{last['rank']:,} of {last['of']:,}, {last['lens']})." if last else
+                      "No report scored before the closing."))
     L += ["", "## By report year (calibration)", "", "| Report year | Expected | Observed |", "|---|---|---|",
           *[f"| {k} | {v['expected']} | {v['observed']} |" for k, v in c["by_report_year"].items()],
           "", "Banks that didn't fail appear only in these totals (docs/FORWARD_TEST.md, publication rule)."]

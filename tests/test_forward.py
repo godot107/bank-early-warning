@@ -24,3 +24,13 @@ def test_published_results_hold_no_survivor_rows():
     assert "CERT" not in text and not re.search(r"(?-i:Bank [A-Z0-9]{7}\b)", text)   # no pseudonyms either
     assert set(r) == {"setup", "auc", "tiers", "calibration", "failed_banks", "deviations"}
     assert all(b["failed"] for b in r["failed_banks"])          # only banks that failed are listed
+
+
+@pytest.mark.skipif(not (REPORTS / "forward_post.json").exists(), reason="forward addendum not run")
+def test_addendum_names_only_banks_that_closed_after_the_cutoff():
+    r = json.loads((REPORTS / "forward_post.json").read_text())
+    text = json.dumps(r)
+    assert "CERT" not in text and not re.search(r"(?-i:Bank [A-Z0-9]{7}\b)", text)
+    assert r["outcome_cutoff"] == str(FORWARD_OUTCOME_ASOF)
+    assert all(b["failed"] > r["outcome_cutoff"] for b in r["banks"])
+    assert all(x["public"] < b["failed"] for b in r["banks"] for x in b["reports"])   # only reports public before the closing
