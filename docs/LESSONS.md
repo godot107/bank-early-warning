@@ -17,6 +17,13 @@ we changed, and where the fix lives.
 - **The loan book tells the story.** At Corus Bank's 2008 Q4 report, $3.51B of its $4.05B in loans were construction
   loans, $1.74B of them noncurrent, against $602M of Tier 1 capital. Across 544 failed banks, the median construction
   book was 30% noncurrent at the last report, and the median failure cost the fund 23% of assets in 2008–2012.
+- **Some failures are invisible in public numbers until the end.** United Fidelity Bank (2026) reported $121K of
+  nonaccrual multifamily loans on a $3.1B book for two years, then $2.14B in its last report. It was under a public
+  OCC consent order since 2023 and met the order's capital targets. Public data can show a bank is under an order and
+  whether its earnings are recovering; it can't show what examiners see in the loan files. Enforcement orders work
+  best as a separate flag (84% vs 77% of failures caught), not as a model feature (reports/ENFORCEMENT.md).
+- **Check what a join key really means.** BankFind's `DOCKET` (the OTS docket number) is also filled for thousands of
+  state banks, so using it to define "OTS-supervised" quietly doubled the universe. The charter class (`BKCLASS`) fixed it.
 - **Simple rules hold up.** The Texas ratio (bad loans ÷ capital + reserves) needs no training. It caught 43% of
   2008–2012 failures in its riskiest 1%, more than either model.
 - **Capital isn't the only closing trigger.** SVB was closed with positive book capital, under 12 U.S.C. 1821(c)(5)'s

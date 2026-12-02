@@ -78,6 +78,20 @@ on reports first public in 2024 or later. Ten banks failed in that window, throu
 
   Lesson: ranking survives a regime change much better than a probability does.
 
+**A late failure, and what the regulators' public orders add** ([reports/FORWARD_POST.md](reports/FORWARD_POST.md),
+[reports/ENFORCEMENT.md](reports/ENFORCEMENT.md)). United Fidelity Bank, fsb ($5.9B, Evansville, Indiana) closed on
+2026-11-27, three days after the forward test's cutoff. The frozen model kept it at Elevated or below for almost
+three years. It ranked #1 of 4,284 only on its last report: 89% of its loans were apartment loans, and nonaccrual
+loans jumped from 0.5% to 71% in one quarter. The one public warning that came much earlier was an OCC consent order
+(October 2023). So we added OCC and OTS enforcement history (FDIC and Federal Reserve orders could not be downloaded):
+- Banks under an open order failed within a year at **8.9×** the rate of others. With a PCA or capital directive,
+  79% of banks failed.
+- As a **model feature** it added nothing (it mostly overlaps with weak financials). As a **separate flag** beside
+  the tier, "High+ OR under order" caught **84%** of failing bank-quarters instead of 77%, at 1.4× the flags.
+- In the 2008–2012 crisis the financial data usually moved first; in 2013–2023 the order came first for 14 of the 15 failed banks that had both.
+- United Fidelity met every numeric target in its order (capital up, brokered deposits halved) while earnings stayed
+  negative. A tracker built on public data would have read it as recovering.
+
 **Leakage check.** A random split of bank-quarters scores ROC AUC 0.993, compared with 0.88 for the same
 model frozen at the end of 2007 and tested on the crisis. The random split lets later quarters of the same
 bank, and future failures, leak into training.
@@ -217,6 +231,8 @@ fixed read-only tools, and every quote, figure and link in its answers is checke
 | [DASHBOARD.md](docs/DASHBOARD.md) | The Power BI pages, measures and definitions |
 | [INDICATORS.md](docs/INDICATORS.md) | The 21 red flags: thresholds, legal basis, supervisory steps and bank actions |
 | [FORWARD_TEST.md](docs/FORWARD_TEST.md) → [FORWARD.md](reports/FORWARD.md) | The pre-registered 2024–2026 test and its results |
+| [FORWARD_POST.md](reports/FORWARD_POST.md) | Closings after the forward test's cutoff (United Fidelity Bank, 2026) |
+| [ENFORCEMENT_SCOPE.md](docs/ENFORCEMENT_SCOPE.md) → [ENFORCEMENT.md](reports/ENFORCEMENT.md) | Public enforcement orders as a warning signal, and how orders end |
 | [SECURITY.md](docs/SECURITY.md) | Prompt injection, least privilege and answer checks |
 | [INVESTORS.md](docs/INVESTORS.md) | How failed-bank assets are sold; loss and loan-book history |
 | [SCOPE.md](docs/SCOPE.md) · [DATA_SOURCES.md](docs/DATA_SOURCES.md) · [GROUNDING.md](docs/GROUNDING.md) · [PRIOR_ART.md](docs/PRIOR_ART.md) | Rules, data, fact checks against the FDIC, related research |

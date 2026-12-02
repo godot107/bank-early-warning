@@ -1,0 +1,504 @@
+{
+  "settings": {
+    "public_lag_days": 60,
+    "ots_open_years_without_termination": 3,
+    "levels": {
+      "1": "formal/supervisory agreement",
+      "2": "cease-and-desist / consent order",
+      "3": "PCA or capital directive"
+    },
+    "coverage": "OCC + OTS (FDIC and Federal Reserve sources not downloadable; see report)"
+  },
+  "join": {
+    "occ_actions": 2184,
+    "occ_matched": 1736,
+    "ots_orders": 1231,
+    "ots_matched": 748,
+    "ots_terminations_recorded": 96,
+    "supervised_certs": 11761,
+    "actions_outside_universe": 121
+  },
+  "univariate": {
+    "bank_quarters": 147378,
+    "failing_bank_quarters": 605,
+    "failed_banks": 153,
+    "by_level": {
+      "no open order": {
+        "bank_quarters": 136585,
+        "fail_rate": 0.00153,
+        "failing_bank_quarters": 209
+      },
+      "formal/supervisory agreement": {
+        "bank_quarters": 5688,
+        "fail_rate": 0.01512,
+        "failing_bank_quarters": 86
+      },
+      "cease-and-desist / consent order": {
+        "bank_quarters": 4896,
+        "fail_rate": 0.05453,
+        "failing_bank_quarters": 267
+      },
+      "PCA or capital directive": {
+        "bank_quarters": 209,
+        "fail_rate": 0.20574,
+        "failing_bank_quarters": 43
+      }
+    },
+    "under_order": {
+      "share": 0.0732,
+      "fail_rate": 0.03669,
+      "fail_rate_not": 0.00153,
+      "lift": 8.9,
+      "failing_bq_under_order": 0.655
+    },
+    "escalated_2y": {
+      "bank_quarters": 914,
+      "fail_rate": 0.10394
+    },
+    "resolved_2y": {
+      "bank_quarters": 4319,
+      "fail_rate": 0.00046
+    },
+    "failed_banks_under_order_in_final_year": [
+      122,
+      153
+    ]
+  },
+  "feature_test": {
+    "model": {
+      "pooled": {
+        "n": 107552,
+        "positives": 576,
+        "roc_auc": 0.8256,
+        "pr_auc": 0.1675,
+        "base_rate": 0.00536,
+        "recall_top1pct": 0.2396,
+        "precision_top1pct": 0.1242
+      },
+      "2005-07": {
+        "n": 25609,
+        "positives": 33,
+        "roc_auc": 0.4897,
+        "pr_auc": 0.0215,
+        "base_rate": 0.00129,
+        "recall_top1pct": 0.2121,
+        "precision_top1pct": 0.0268
+      },
+      "2008-12": {
+        "n": 35023,
+        "positives": 490,
+        "roc_auc": 0.8022,
+        "pr_auc": 0.1834,
+        "base_rate": 0.01399,
+        "recall_top1pct": 0.1837,
+        "precision_top1pct": 0.25
+      },
+      "2013-22": {
+        "n": 46920,
+        "positives": 53,
+        "roc_auc": 0.9632,
+        "pr_auc": 0.2051,
+        "base_rate": 0.00113,
+        "recall_top1pct": 0.7736,
+        "precision_top1pct": 0.0837
+      }
+    },
+    "model_plus_enforcement": {
+      "pooled": {
+        "n": 107552,
+        "positives": 576,
+        "roc_auc": 0.8237,
+        "pr_auc": 0.1847,
+        "base_rate": 0.00536,
+        "recall_top1pct": 0.2448,
+        "precision_top1pct": 0.1269
+      },
+      "2005-07": {
+        "n": 25609,
+        "positives": 33,
+        "roc_auc": 0.5033,
+        "pr_auc": 0.0077,
+        "base_rate": 0.00129,
+        "recall_top1pct": 0.1212,
+        "precision_top1pct": 0.0153
+      },
+      "2008-12": {
+        "n": 35023,
+        "positives": 490,
+        "roc_auc": 0.8091,
+        "pr_auc": 0.2058,
+        "base_rate": 0.01399,
+        "recall_top1pct": 0.2061,
+        "precision_top1pct": 0.2806
+      },
+      "2013-22": {
+        "n": 46920,
+        "positives": 53,
+        "roc_auc": 0.9582,
+        "pr_auc": 0.1898,
+        "base_rate": 0.00113,
+        "recall_top1pct": 0.6792,
+        "precision_top1pct": 0.0735
+      }
+    },
+    "delta_recall_top1pct": {
+      "2005-07": -0.091,
+      "2008-12": 0.022,
+      "2013-22": -0.094
+    },
+    "keep_rule_met": false
+  },
+  "screen_test": {
+    "2005-07": {
+      "high_flag_rate": 0.1752,
+      "high_recall": 0.485,
+      "screen_flag_rate": 0.207,
+      "screen_recall": 0.576,
+      "order_only_catches": 3,
+      "failing_bank_quarters": 33
+    },
+    "2008-12": {
+      "high_flag_rate": 0.162,
+      "high_recall": 0.773,
+      "screen_flag_rate": 0.2508,
+      "screen_recall": 0.849,
+      "order_only_catches": 37,
+      "failing_bank_quarters": 490
+    },
+    "2013-22": {
+      "high_flag_rate": 0.0998,
+      "high_recall": 0.906,
+      "screen_flag_rate": 0.1491,
+      "screen_recall": 0.925,
+      "order_only_catches": 1,
+      "failing_bank_quarters": 53
+    },
+    "pooled": {
+      "high_flag_rate": 0.138,
+      "high_recall": 0.769,
+      "screen_flag_rate": 0.196,
+      "screen_recall": 0.84,
+      "order_only_catches": 41,
+      "failing_bank_quarters": 576
+    }
+  },
+  "lead_time": {
+    "2008-12": {
+      "failed_banks": 127,
+      "with_order": 113,
+      "with_high": 119,
+      "neither": 5,
+      "order_first_share": 0.409,
+      "median_days_order_before_high": -90,
+      "median_lead_days_order": 356,
+      "median_lead_days_high": 525
+    },
+    "2013-23": {
+      "failed_banks": 16,
+      "with_order": 15,
+      "with_high": 15,
+      "neither": 1,
+      "order_first_share": 0.933,
+      "median_days_order_before_high": 120,
+      "median_lead_days_order": 1096,
+      "median_lead_days_high": 936
+    },
+    "2006-07": {
+      "failed_banks": 1,
+      "with_order": 1,
+      "with_high": 1,
+      "neither": 0,
+      "order_first_share": 0.0,
+      "median_days_order_before_high": -782,
+      "median_lead_days_order": 266,
+      "median_lead_days_high": 1048
+    }
+  },
+  "outcomes": {
+    "occ_orders_2001_21": 1052,
+    "ended_in_failure": 121,
+    "terminated": 929,
+    "years_to_termination_median": 2.2,
+    "years_to_termination_iqr": [
+      1.5,
+      3.4
+    ],
+    "years_order_to_failure_median": 0.8,
+    "banks_with_orders": 874,
+    "escalated_banks": 181,
+    "fail_rate_escalated": 0.475,
+    "fail_rate_not_escalated": 0.088,
+    "banks_with_pca_or_capital_directive": 89,
+    "fail_rate_pca_or_capital_directive": 0.787
+  },
+  "sensitivity": {
+    "30": {
+      "univariate": {
+        "share": 0.0737,
+        "fail_rate": 0.03802,
+        "fail_rate_not": 0.00141,
+        "lift": 9.3,
+        "failing_bq_under_order": 0.683
+      },
+      "screen_pooled": {
+        "high_flag_rate": 0.138,
+        "high_recall": 0.769,
+        "screen_flag_rate": 0.1961,
+        "screen_recall": 0.851,
+        "order_only_catches": 47,
+        "failing_bank_quarters": 576
+      }
+    },
+    "60": {
+      "univariate": {
+        "share": 0.0732,
+        "fail_rate": 0.03669,
+        "fail_rate_not": 0.00153,
+        "lift": 8.9,
+        "failing_bq_under_order": 0.655
+      },
+      "screen_pooled": {
+        "high_flag_rate": 0.138,
+        "high_recall": 0.769,
+        "screen_flag_rate": 0.196,
+        "screen_recall": 0.84,
+        "order_only_catches": 41,
+        "failing_bank_quarters": 576
+      }
+    },
+    "90": {
+      "univariate": {
+        "share": 0.0726,
+        "fail_rate": 0.03586,
+        "fail_rate_not": 0.00162,
+        "lift": 8.7,
+        "failing_bq_under_order": 0.635
+      },
+      "screen_pooled": {
+        "high_flag_rate": 0.138,
+        "high_recall": 0.769,
+        "screen_flag_rate": 0.1956,
+        "screen_recall": 0.833,
+        "order_only_catches": 37,
+        "failing_bank_quarters": 576
+      }
+    },
+    "60_without_compliance_only": {
+      "univariate": {
+        "share": 0.0732,
+        "fail_rate": 0.03669,
+        "fail_rate_not": 0.00153,
+        "lift": 8.9,
+        "failing_bq_under_order": 0.655
+      },
+      "screen_pooled": {
+        "high_flag_rate": 0.138,
+        "high_recall": 0.769,
+        "screen_flag_rate": 0.196,
+        "screen_recall": 0.84,
+        "order_only_catches": 41,
+        "failing_bank_quarters": 576
+      }
+    }
+  },
+  "forward": {
+    "outcomes_asof": "2026-11-30",
+    "bank_quarters": 7683,
+    "failing_bank_quarters": 9,
+    "high_flag_rate": 0.0799,
+    "high_recall": 0.222,
+    "screen_flag_rate": 0.119,
+    "screen_recall": 0.222,
+    "under_order_fail_rate": 0.0052,
+    "failed_banks": [
+      {
+        "bank": "FIRST NB OF LINDSAY",
+        "failed": "2024-10-18",
+        "first_public_order": null,
+        "strongest_order": null,
+        "best_tier_in_window": "Normal"
+      },
+      {
+        "bank": "SANTA ANNA NATIONAL BANK",
+        "failed": "2025-06-27",
+        "first_public_order": null,
+        "strongest_order": null,
+        "best_tier_in_window": "Elevated"
+      },
+      {
+        "bank": "KENTLAND FS&LA",
+        "failed": "2026-07-10",
+        "first_public_order": "2023-06-09",
+        "strongest_order": "cease-and-desist / consent order",
+        "best_tier_in_window": "Critical"
+      },
+      {
+        "bank": "United Fidelity Bank, fsb",
+        "failed": "2026-11-27",
+        "first_public_order": "2023-12-30",
+        "strongest_order": "PCA or capital directive",
+        "best_tier_in_window": "Elevated"
+      }
+    ]
+  },
+  "united_fidelity": {
+    "bank": "United Fidelity Bank, fsb (Evansville, IN)",
+    "failed": "2026-11-27",
+    "order": "OCC consent order 2023-10-31 (AA-CE-2023-40); PCA directives 2026-09-17 and 2026-09-29",
+    "minimums": {
+      "leverage_pct": 9,
+      "total_capital_pct": 12
+    },
+    "rows": [
+      {
+        "report": "2023-09-30",
+        "leverage_pct": 7.97,
+        "total_capital_pct": 12.14,
+        "brokered_pct_deposits": 45.33,
+        "multifamily_to_capital": 6.16,
+        "nonaccrual_pct_loans": 0.07,
+        "equity_m": 496.39
+      },
+      {
+        "report": "2023-12-31",
+        "leverage_pct": 8.43,
+        "total_capital_pct": 12.68,
+        "brokered_pct_deposits": 45.93,
+        "multifamily_to_capital": 5.65,
+        "nonaccrual_pct_loans": 0.12,
+        "equity_m": 545.52
+      },
+      {
+        "report": "2024-03-31",
+        "leverage_pct": 9.05,
+        "total_capital_pct": null,
+        "brokered_pct_deposits": 43.79,
+        "multifamily_to_capital": 5.21,
+        "nonaccrual_pct_loans": 0.09,
+        "equity_m": 591.71
+      },
+      {
+        "report": "2024-06-30",
+        "leverage_pct": 9.11,
+        "total_capital_pct": null,
+        "brokered_pct_deposits": 42.19,
+        "multifamily_to_capital": 5.15,
+        "nonaccrual_pct_loans": 0.09,
+        "equity_m": 595.39
+      },
+      {
+        "report": "2024-09-30",
+        "leverage_pct": 9.14,
+        "total_capital_pct": null,
+        "brokered_pct_deposits": 40.16,
+        "multifamily_to_capital": 5.0,
+        "nonaccrual_pct_loans": 0.55,
+        "equity_m": 600.22
+      },
+      {
+        "report": "2024-12-31",
+        "leverage_pct": 9.24,
+        "total_capital_pct": null,
+        "brokered_pct_deposits": 39.16,
+        "multifamily_to_capital": 4.87,
+        "nonaccrual_pct_loans": 0.49,
+        "equity_m": 597.14
+      },
+      {
+        "report": "2025-03-31",
+        "leverage_pct": 9.33,
+        "total_capital_pct": null,
+        "brokered_pct_deposits": 36.16,
+        "multifamily_to_capital": 4.77,
+        "nonaccrual_pct_loans": 0.53,
+        "equity_m": 599.08
+      },
+      {
+        "report": "2025-06-30",
+        "leverage_pct": 9.48,
+        "total_capital_pct": null,
+        "brokered_pct_deposits": 34.93,
+        "multifamily_to_capital": 4.63,
+        "nonaccrual_pct_loans": 0.58,
+        "equity_m": 604.46
+      },
+      {
+        "report": "2025-09-30",
+        "leverage_pct": 9.77,
+        "total_capital_pct": null,
+        "brokered_pct_deposits": 31.67,
+        "multifamily_to_capital": 4.5,
+        "nonaccrual_pct_loans": 0.82,
+        "equity_m": 621.79
+      },
+      {
+        "report": "2025-12-31",
+        "leverage_pct": 10.08,
+        "total_capital_pct": 15.02,
+        "brokered_pct_deposits": 29.17,
+        "multifamily_to_capital": 4.31,
+        "nonaccrual_pct_loans": 0.63,
+        "equity_m": 648.77
+      },
+      {
+        "report": "2026-03-31",
+        "leverage_pct": 10.13,
+        "total_capital_pct": 14.97,
+        "brokered_pct_deposits": 22.39,
+        "multifamily_to_capital": 4.32,
+        "nonaccrual_pct_loans": 0.47,
+        "equity_m": 643.87
+      },
+      {
+        "report": "2026-06-30",
+        "leverage_pct": 10.16,
+        "total_capital_pct": 15.09,
+        "brokered_pct_deposits": 20.52,
+        "multifamily_to_capital": 4.21,
+        "nonaccrual_pct_loans": 0.49,
+        "equity_m": 652.53
+      },
+      {
+        "report": "2026-09-30",
+        "leverage_pct": 5.82,
+        "total_capital_pct": 7.26,
+        "brokered_pct_deposits": 18.74,
+        "multifamily_to_capital": 6.87,
+        "nonaccrual_pct_loans": 70.63,
+        "equity_m": 389.67
+      }
+    ]
+  },
+  "predictions": [
+    {
+      "n": 1,
+      "prediction": "Banks under an order fail within a year at >= 5x the rest (FDIC/Fed banks)",
+      "result": "not testable: FDIC/Fed data unavailable (OCC+OTS: 8.9x)",
+      "held": null
+    },
+    {
+      "n": 2,
+      "prediction": "As a model feature, enforcement does NOT meet the keep rule",
+      "result": "delta top-1% recall +0.022 (2008-12), -0.094 (2013-22)",
+      "held": true
+    },
+    {
+      "n": 3,
+      "prediction": "'High+ OR under order' catches >= 8 points more failing bank-quarters, with <= 2x the flags",
+      "result": "+7.1 points, 1.42x the flags",
+      "held": false
+    },
+    {
+      "n": 4,
+      "prediction": ">= 60% of banks that get a PCA or capital directive fail",
+      "result": "79% of 89",
+      "held": true
+    },
+    {
+      "n": 5,
+      "prediction": "2008-12: High+ usually comes before the order; 2013-22: the order usually comes first",
+      "result": "order first in 41% (2008-12) and 93% (2013-23)",
+      "held": true
+    }
+  ]
+}

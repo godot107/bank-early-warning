@@ -28,6 +28,12 @@ URLS = {
     "financials_dictionary": f"{FDIC_API}/docs/risview_properties.yaml",
     # FRED series as CSV (no API key needed). Context only, not model features.
     "fred_csv": "https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}",
+    # Institutions table (OCC charter number CHARTER, OTS docket DOCKET) to join enforcement actions to CERT.
+    "institutions": f"{FDIC_API}/institutions",
+    # Public enforcement actions (docs/ENFORCEMENT_SCOPE.md). OCC: national banks + federal savings banks
+    # (thrifts after 2011-07-21); one JSON call returns every institution action. OTS: thrift orders before 2011.
+    "occ_actions": "https://apps.occ.gov/EASearch/api/WebSearch/Actions",
+    "ots_orders": "https://occ.gov/static/ots/enforcement/ots-enforcement-order-listing.xlsx",
 }
 
 # ---- Study window (hard scope rule: nothing after 2023) -------------------------------------------------

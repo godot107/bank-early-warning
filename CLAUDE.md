@@ -52,7 +52,10 @@ EWS_LOCAL=1 .venv/bin/python pipeline/run_step.py <step>   # same steps + gates 
   failures table lags the published bank list, so recent closings are merged from data/raw/fdic_list/banklist.csv.
   Addendum `src/forward_post.py fetch|run` (data/raw/forward_post, reports/FORWARD_POST.md): closings AFTER the
   outcome cutoff, scored with the same frozen model on every report public before the closing (incl. post-2025Q3);
-  named failed banks only, no metrics, never merged into the pre-registered numbers. **Name failed banks
+  named failed banks only, no metrics, never merged into the pre-registered numbers.
+  Enforcement study `src/enforcement.py fetch|run` (docs/ENFORCEMENT_SCOPE.md, reports/ENFORCEMENT.md): OCC (JSON
+  API) + OTS (xlsx) actions joined by CHARTER / DOCKET; universe = BKCLASS N/SB/SL; features as-of public date
+  (issue + 60 days). Research only: never to SQL/Power BI/chat (a public order flag could unmask pseudonyms). **Name failed banks
   only.** The panel has no names, and false positives are never named.
 - Labels are as-of: report date + 45-day lag, then a 365-day window. Train only on rows whose window
   closed before the test rows were public (`src/split.py`). The random split is a leaky contrast only.
