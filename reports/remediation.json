@@ -1,0 +1,1393 @@
+{
+  "entries": 1814,
+  "by_era": "2005-12: 1155, 2013-21: 659",
+  "with_follow_up": 1699,
+  "median_follow_days": 365,
+  "median_follow_days_failed": 274,
+  "outcomes": {
+    "Failed": 381,
+    "Merged or closed without failing": 587,
+    "Still open at end-2022": 846
+  },
+  "did_it_happen": {
+    "Raise capital (Tier 1 dollars up 5%+)": {
+      "Failed": {
+        "n": 297,
+        "took": 0.111
+      },
+      "Merged or closed without failing": {
+        "n": 556,
+        "took": 0.371
+      },
+      "Still open at end-2022": {
+        "n": 846,
+        "took": 0.481
+      },
+      "All": {
+        "n": 1699,
+        "took": 0.38
+      }
+    },
+    "Return to profit (ROA > 0 a year later)": {
+      "Failed": {
+        "n": 261,
+        "took": 0.05
+      },
+      "Merged or closed without failing": {
+        "n": 221,
+        "took": 0.253
+      },
+      "Still open at end-2022": {
+        "n": 206,
+        "took": 0.437
+      },
+      "All": {
+        "n": 688,
+        "took": 0.231
+      }
+    },
+    "Shrink the balance sheet (assets down 5%+)": {
+      "Failed": {
+        "n": 297,
+        "took": 0.646
+      },
+      "Merged or closed without failing": {
+        "n": 556,
+        "took": 0.345
+      },
+      "Still open at end-2022": {
+        "n": 846,
+        "took": 0.199
+      },
+      "All": {
+        "n": 1699,
+        "took": 0.325
+      }
+    },
+    "Cut construction loans (dollars down 25%+)": {
+      "Failed": {
+        "n": 200,
+        "took": 0.31
+      },
+      "Merged or closed without failing": {
+        "n": 94,
+        "took": 0.33
+      },
+      "Still open at end-2022": {
+        "n": 81,
+        "took": 0.358
+      },
+      "All": {
+        "n": 375,
+        "took": 0.325
+      }
+    },
+    "Cut commercial real estate loans (dollars down 10%+)": {
+      "Failed": {
+        "n": 229,
+        "took": 0.262
+      },
+      "Merged or closed without failing": {
+        "n": 162,
+        "took": 0.315
+      },
+      "Still open at end-2022": {
+        "n": 188,
+        "took": 0.266
+      },
+      "All": {
+        "n": 579,
+        "took": 0.278
+      }
+    },
+    "Replace brokered deposits (share down 25%+)": {
+      "Failed": {
+        "n": 137,
+        "took": 0.35
+      },
+      "Merged or closed without failing": {
+        "n": 113,
+        "took": 0.407
+      },
+      "Still open at end-2022": {
+        "n": 148,
+        "took": 0.419
+      },
+      "All": {
+        "n": 398,
+        "took": 0.392
+      }
+    },
+    "Build reserves (reserves / loans up)": {
+      "Failed": {
+        "n": 297,
+        "took": 0.613
+      },
+      "Merged or closed without failing": {
+        "n": 556,
+        "took": 0.426
+      },
+      "Still open at end-2022": {
+        "n": 846,
+        "took": 0.472
+      },
+      "All": {
+        "n": 1699,
+        "took": 0.481
+      }
+    }
+  },
+  "supervisors": {
+    "banks": 594,
+    "already_under_order": 0.224,
+    "new_order_within_1y": 0.131,
+    "either": 0.293,
+    "failed": {
+      "banks": 103,
+      "already_under_order": 0.621,
+      "new_order_within_1y": 0.379
+    },
+    "did_not_fail": {
+      "banks": 491,
+      "already_under_order": 0.141,
+      "new_order_within_1y": 0.079
+    }
+  },
+  "playbook": {
+    "Capital below a PCA line": {
+      "banks": 237,
+      "outcomes": {
+        "Failed": 0.637,
+        "Merged or closed without failing": 0.215,
+        "Still open at end-2022": 0.148
+      },
+      "catalog_bank_actions": [
+        "Find an acquirer or new capital immediately; the window is measured in weeks.",
+        "Raise capital or shed risk-weighted assets; submit a credible capital plan.",
+        "Raise capital, add to reserves only where justified, shrink risk-weighted assets.",
+        "Raise capital, shrink the balance sheet, stop dividends, submit a credible capital plan.",
+        "Raise common equity; retain all earnings.",
+        "Recapitalize or find a merger partner now; expect board and management changes.",
+        "Recapitalize or merge.",
+        "Recapitalize or merge; the bank is one step from the critically undercapitalized line."
+      ],
+      "options": {
+        "Raise capital (Tier 1 dollars up 5%+)": {
+          "eligible": 237,
+          "took": 0.19,
+          "catalog_wording": "raise capital / recapitalize",
+          "took_it": {
+            "n": 45,
+            "Failed": 0.267,
+            "Merged or closed without failing": 0.333,
+            "Still open at end-2022": 0.4
+          },
+          "did_not": {
+            "n": 192,
+            "Failed": 0.724,
+            "Merged or closed without failing": 0.188,
+            "Still open at end-2022": 0.089
+          }
+        },
+        "Return to profit (ROA > 0 a year later)": {
+          "eligible": 228,
+          "took": 0.11,
+          "catalog_wording": "cut costs, reprice loans and deposits",
+          "took_it": {
+            "n": 25,
+            "Failed": 0.2,
+            "Merged or closed without failing": 0.32,
+            "Still open at end-2022": 0.48
+          },
+          "did_not": {
+            "n": 203,
+            "Failed": 0.714,
+            "Merged or closed without failing": 0.187,
+            "Still open at end-2022": 0.099
+          }
+        },
+        "Shrink the balance sheet (assets down 5%+)": {
+          "eligible": 237,
+          "took": 0.684,
+          "catalog_wording": "shrink the balance sheet",
+          "took_it": {
+            "n": 162,
+            "Failed": 0.63,
+            "Merged or closed without failing": 0.228,
+            "Still open at end-2022": 0.142
+          },
+          "did_not": {
+            "n": 75,
+            "Failed": 0.653,
+            "Merged or closed without failing": 0.187,
+            "Still open at end-2022": 0.16
+          }
+        },
+        "Cut construction loans (dollars down 25%+)": {
+          "eligible": 165,
+          "took": 0.321,
+          "catalog_wording": "slow new construction lending",
+          "took_it": {
+            "n": 53,
+            "Failed": 0.566,
+            "Merged or closed without failing": 0.245,
+            "Still open at end-2022": 0.189
+          },
+          "did_not": {
+            "n": 112,
+            "Failed": 0.777,
+            "Merged or closed without failing": 0.152,
+            "Still open at end-2022": 0.071
+          }
+        },
+        "Cut commercial real estate loans (dollars down 10%+)": {
+          "eligible": 210,
+          "took": 0.343,
+          "catalog_wording": "diversify, sell participations",
+          "took_it": {
+            "n": 72,
+            "Failed": 0.486,
+            "Merged or closed without failing": 0.278,
+            "Still open at end-2022": 0.236
+          },
+          "did_not": {
+            "n": 138,
+            "Failed": 0.746,
+            "Merged or closed without failing": 0.152,
+            "Still open at end-2022": 0.101
+          }
+        },
+        "Replace brokered deposits (share down 25%+)": {
+          "eligible": 85,
+          "took": 0.435,
+          "catalog_wording": "replace hot money with core deposits",
+          "took_it": {
+            "n": 37,
+            "Failed": 0.568,
+            "Merged or closed without failing": 0.27,
+            "Still open at end-2022": 0.162
+          },
+          "did_not": {
+            "n": 48,
+            "Failed": 0.875,
+            "Merged or closed without failing": 0.104,
+            "Still open at end-2022": 0.021
+          }
+        },
+        "Build reserves (reserves / loans up)": {
+          "eligible": 237,
+          "took": 0.527,
+          "catalog_wording": "build reserves",
+          "took_it": {
+            "n": 125,
+            "Failed": 0.72,
+            "Merged or closed without failing": 0.192,
+            "Still open at end-2022": 0.088
+          },
+          "did_not": {
+            "n": 112,
+            "Failed": 0.545,
+            "Merged or closed without failing": 0.241,
+            "Still open at end-2022": 0.214
+          }
+        }
+      }
+    },
+    "Bad loans exceed capital + reserves": {
+      "banks": 331,
+      "outcomes": {
+        "Failed": 0.625,
+        "Merged or closed without failing": 0.23,
+        "Still open at end-2022": 0.145
+      },
+      "catalog_bank_actions": [
+        "Build reserves, work out or sell problem loans, stop new lending in the stressed segment."
+      ],
+      "options": {
+        "Raise capital (Tier 1 dollars up 5%+)": {
+          "eligible": 331,
+          "took": 0.13,
+          "catalog_wording": "raise capital / recapitalize",
+          "took_it": {
+            "n": 43,
+            "Failed": 0.233,
+            "Merged or closed without failing": 0.372,
+            "Still open at end-2022": 0.395
+          },
+          "did_not": {
+            "n": 288,
+            "Failed": 0.684,
+            "Merged or closed without failing": 0.208,
+            "Still open at end-2022": 0.108
+          }
+        },
+        "Return to profit (ROA > 0 a year later)": {
+          "eligible": 315,
+          "took": 0.079,
+          "catalog_wording": "cut costs, reprice loans and deposits",
+          "took_it": {
+            "n": 25,
+            "Failed": 0.16,
+            "Merged or closed without failing": 0.32,
+            "Still open at end-2022": 0.52
+          },
+          "did_not": {
+            "n": 290,
+            "Failed": 0.679,
+            "Merged or closed without failing": 0.217,
+            "Still open at end-2022": 0.103
+          }
+        },
+        "Shrink the balance sheet (assets down 5%+)": {
+          "eligible": 331,
+          "took": 0.704,
+          "catalog_wording": "shrink the balance sheet",
+          "took_it": {
+            "n": 233,
+            "Failed": 0.618,
+            "Merged or closed without failing": 0.236,
+            "Still open at end-2022": 0.146
+          },
+          "did_not": {
+            "n": 98,
+            "Failed": 0.643,
+            "Merged or closed without failing": 0.214,
+            "Still open at end-2022": 0.143
+          }
+        },
+        "Cut construction loans (dollars down 25%+)": {
+          "eligible": 240,
+          "took": 0.329,
+          "catalog_wording": "slow new construction lending",
+          "took_it": {
+            "n": 79,
+            "Failed": 0.582,
+            "Merged or closed without failing": 0.278,
+            "Still open at end-2022": 0.139
+          },
+          "did_not": {
+            "n": 161,
+            "Failed": 0.745,
+            "Merged or closed without failing": 0.168,
+            "Still open at end-2022": 0.087
+          }
+        },
+        "Cut commercial real estate loans (dollars down 10%+)": {
+          "eligible": 292,
+          "took": 0.346,
+          "catalog_wording": "diversify, sell participations",
+          "took_it": {
+            "n": 101,
+            "Failed": 0.455,
+            "Merged or closed without failing": 0.307,
+            "Still open at end-2022": 0.238
+          },
+          "did_not": {
+            "n": 191,
+            "Failed": 0.754,
+            "Merged or closed without failing": 0.168,
+            "Still open at end-2022": 0.079
+          }
+        },
+        "Replace brokered deposits (share down 25%+)": {
+          "eligible": 139,
+          "took": 0.468,
+          "catalog_wording": "replace hot money with core deposits",
+          "took_it": {
+            "n": 65,
+            "Failed": 0.554,
+            "Merged or closed without failing": 0.262,
+            "Still open at end-2022": 0.185
+          },
+          "did_not": {
+            "n": 74,
+            "Failed": 0.851,
+            "Merged or closed without failing": 0.122,
+            "Still open at end-2022": 0.027
+          }
+        },
+        "Build reserves (reserves / loans up)": {
+          "eligible": 331,
+          "took": 0.538,
+          "catalog_wording": "build reserves",
+          "took_it": {
+            "n": 178,
+            "Failed": 0.697,
+            "Merged or closed without failing": 0.191,
+            "Still open at end-2022": 0.112
+          },
+          "did_not": {
+            "n": 153,
+            "Failed": 0.542,
+            "Merged or closed without failing": 0.275,
+            "Still open at end-2022": 0.183
+          }
+        }
+      }
+    },
+    "High noncurrent loans": {
+      "banks": 650,
+      "outcomes": {
+        "Failed": 0.394,
+        "Merged or closed without failing": 0.291,
+        "Still open at end-2022": 0.315
+      },
+      "catalog_bank_actions": [
+        "Strengthen collections and workout staff; reassess the reserve."
+      ],
+      "options": {
+        "Raise capital (Tier 1 dollars up 5%+)": {
+          "eligible": 650,
+          "took": 0.198,
+          "catalog_wording": "raise capital / recapitalize",
+          "took_it": {
+            "n": 129,
+            "Failed": 0.116,
+            "Merged or closed without failing": 0.349,
+            "Still open at end-2022": 0.535
+          },
+          "did_not": {
+            "n": 521,
+            "Failed": 0.463,
+            "Merged or closed without failing": 0.276,
+            "Still open at end-2022": 0.261
+          }
+        },
+        "Return to profit (ROA > 0 a year later)": {
+          "eligible": 497,
+          "took": 0.145,
+          "catalog_wording": "cut costs, reprice loans and deposits",
+          "took_it": {
+            "n": 72,
+            "Failed": 0.111,
+            "Merged or closed without failing": 0.347,
+            "Still open at end-2022": 0.542
+          },
+          "did_not": {
+            "n": 425,
+            "Failed": 0.548,
+            "Merged or closed without failing": 0.268,
+            "Still open at end-2022": 0.184
+          }
+        },
+        "Shrink the balance sheet (assets down 5%+)": {
+          "eligible": 650,
+          "took": 0.577,
+          "catalog_wording": "shrink the balance sheet",
+          "took_it": {
+            "n": 375,
+            "Failed": 0.472,
+            "Merged or closed without failing": 0.296,
+            "Still open at end-2022": 0.232
+          },
+          "did_not": {
+            "n": 275,
+            "Failed": 0.287,
+            "Merged or closed without failing": 0.284,
+            "Still open at end-2022": 0.429
+          }
+        },
+        "Cut construction loans (dollars down 25%+)": {
+          "eligible": 298,
+          "took": 0.336,
+          "catalog_wording": "slow new construction lending",
+          "took_it": {
+            "n": 100,
+            "Failed": 0.54,
+            "Merged or closed without failing": 0.27,
+            "Still open at end-2022": 0.19
+          },
+          "did_not": {
+            "n": 198,
+            "Failed": 0.662,
+            "Merged or closed without failing": 0.202,
+            "Still open at end-2022": 0.136
+          }
+        },
+        "Cut commercial real estate loans (dollars down 10%+)": {
+          "eligible": 374,
+          "took": 0.353,
+          "catalog_wording": "diversify, sell participations",
+          "took_it": {
+            "n": 132,
+            "Failed": 0.432,
+            "Merged or closed without failing": 0.311,
+            "Still open at end-2022": 0.258
+          },
+          "did_not": {
+            "n": 242,
+            "Failed": 0.64,
+            "Merged or closed without failing": 0.202,
+            "Still open at end-2022": 0.157
+          }
+        },
+        "Replace brokered deposits (share down 25%+)": {
+          "eligible": 231,
+          "took": 0.429,
+          "catalog_wording": "replace hot money with core deposits",
+          "took_it": {
+            "n": 99,
+            "Failed": 0.455,
+            "Merged or closed without failing": 0.313,
+            "Still open at end-2022": 0.232
+          },
+          "did_not": {
+            "n": 132,
+            "Failed": 0.598,
+            "Merged or closed without failing": 0.189,
+            "Still open at end-2022": 0.212
+          }
+        },
+        "Build reserves (reserves / loans up)": {
+          "eligible": 650,
+          "took": 0.523,
+          "catalog_wording": "build reserves",
+          "took_it": {
+            "n": 340,
+            "Failed": 0.459,
+            "Merged or closed without failing": 0.241,
+            "Still open at end-2022": 0.3
+          },
+          "did_not": {
+            "n": 310,
+            "Failed": 0.323,
+            "Merged or closed without failing": 0.345,
+            "Still open at end-2022": 0.332
+          }
+        }
+      }
+    },
+    "Construction concentration": {
+      "banks": 375,
+      "outcomes": {
+        "Failed": 0.533,
+        "Merged or closed without failing": 0.251,
+        "Still open at end-2022": 0.216
+      },
+      "catalog_bank_actions": [
+        "Set concentration limits, stress-test the portfolio, slow new construction lending."
+      ],
+      "options": {
+        "Raise capital (Tier 1 dollars up 5%+)": {
+          "eligible": 375,
+          "took": 0.235,
+          "catalog_wording": "raise capital / recapitalize",
+          "took_it": {
+            "n": 88,
+            "Failed": 0.159,
+            "Merged or closed without failing": 0.386,
+            "Still open at end-2022": 0.455
+          },
+          "did_not": {
+            "n": 287,
+            "Failed": 0.648,
+            "Merged or closed without failing": 0.209,
+            "Still open at end-2022": 0.143
+          }
+        },
+        "Return to profit (ROA > 0 a year later)": {
+          "eligible": 304,
+          "took": 0.109,
+          "catalog_wording": "cut costs, reprice loans and deposits",
+          "took_it": {
+            "n": 33,
+            "Failed": 0.121,
+            "Merged or closed without failing": 0.424,
+            "Still open at end-2022": 0.455
+          },
+          "did_not": {
+            "n": 271,
+            "Failed": 0.672,
+            "Merged or closed without failing": 0.203,
+            "Still open at end-2022": 0.125
+          }
+        },
+        "Shrink the balance sheet (assets down 5%+)": {
+          "eligible": 375,
+          "took": 0.605,
+          "catalog_wording": "shrink the balance sheet",
+          "took_it": {
+            "n": 227,
+            "Failed": 0.581,
+            "Merged or closed without failing": 0.229,
+            "Still open at end-2022": 0.189
+          },
+          "did_not": {
+            "n": 148,
+            "Failed": 0.459,
+            "Merged or closed without failing": 0.284,
+            "Still open at end-2022": 0.257
+          }
+        },
+        "Cut construction loans (dollars down 25%+)": {
+          "eligible": 375,
+          "took": 0.325,
+          "catalog_wording": "slow new construction lending",
+          "took_it": {
+            "n": 122,
+            "Failed": 0.508,
+            "Merged or closed without failing": 0.254,
+            "Still open at end-2022": 0.238
+          },
+          "did_not": {
+            "n": 253,
+            "Failed": 0.545,
+            "Merged or closed without failing": 0.249,
+            "Still open at end-2022": 0.206
+          }
+        },
+        "Cut commercial real estate loans (dollars down 10%+)": {
+          "eligible": 333,
+          "took": 0.291,
+          "catalog_wording": "diversify, sell participations",
+          "took_it": {
+            "n": 97,
+            "Failed": 0.392,
+            "Merged or closed without failing": 0.351,
+            "Still open at end-2022": 0.258
+          },
+          "did_not": {
+            "n": 236,
+            "Failed": 0.623,
+            "Merged or closed without failing": 0.199,
+            "Still open at end-2022": 0.178
+          }
+        },
+        "Replace brokered deposits (share down 25%+)": {
+          "eligible": 164,
+          "took": 0.433,
+          "catalog_wording": "replace hot money with core deposits",
+          "took_it": {
+            "n": 71,
+            "Failed": 0.493,
+            "Merged or closed without failing": 0.282,
+            "Still open at end-2022": 0.225
+          },
+          "did_not": {
+            "n": 93,
+            "Failed": 0.731,
+            "Merged or closed without failing": 0.129,
+            "Still open at end-2022": 0.14
+          }
+        },
+        "Build reserves (reserves / loans up)": {
+          "eligible": 375,
+          "took": 0.512,
+          "catalog_wording": "build reserves",
+          "took_it": {
+            "n": 192,
+            "Failed": 0.594,
+            "Merged or closed without failing": 0.203,
+            "Still open at end-2022": 0.203
+          },
+          "did_not": {
+            "n": 183,
+            "Failed": 0.47,
+            "Merged or closed without failing": 0.301,
+            "Still open at end-2022": 0.23
+          }
+        }
+      }
+    },
+    "Commercial real estate concentration": {
+      "banks": 120,
+      "outcomes": {
+        "Failed": 0.383,
+        "Merged or closed without failing": 0.25,
+        "Still open at end-2022": 0.367
+      },
+      "catalog_bank_actions": [
+        "Diversify, sell participations, hold more capital against the concentration."
+      ],
+      "options": {
+        "Raise capital (Tier 1 dollars up 5%+)": {
+          "eligible": 120,
+          "took": 0.425,
+          "catalog_wording": "raise capital / recapitalize",
+          "took_it": {
+            "n": 51,
+            "Failed": 0.039,
+            "Merged or closed without failing": 0.314,
+            "Still open at end-2022": 0.647
+          },
+          "did_not": {
+            "n": 69,
+            "Failed": 0.638,
+            "Merged or closed without failing": 0.203,
+            "Still open at end-2022": 0.159
+          }
+        },
+        "Return to profit (ROA > 0 a year later)": {
+          "eligible": 71,
+          "took": 0.099,
+          "catalog_wording": "cut costs, reprice loans and deposits",
+          "took_it": {
+            "n": 7,
+            "Failed": null,
+            "Merged or closed without failing": null,
+            "Still open at end-2022": null
+          },
+          "did_not": {
+            "n": 64,
+            "Failed": 0.625,
+            "Merged or closed without failing": 0.203,
+            "Still open at end-2022": 0.172
+          }
+        },
+        "Shrink the balance sheet (assets down 5%+)": {
+          "eligible": 120,
+          "took": 0.458,
+          "catalog_wording": "shrink the balance sheet",
+          "took_it": {
+            "n": 55,
+            "Failed": 0.582,
+            "Merged or closed without failing": 0.273,
+            "Still open at end-2022": 0.145
+          },
+          "did_not": {
+            "n": 65,
+            "Failed": 0.215,
+            "Merged or closed without failing": 0.231,
+            "Still open at end-2022": 0.554
+          }
+        },
+        "Cut construction loans (dollars down 25%+)": {
+          "eligible": 76,
+          "took": 0.395,
+          "catalog_wording": "slow new construction lending",
+          "took_it": {
+            "n": 30,
+            "Failed": 0.4,
+            "Merged or closed without failing": 0.2,
+            "Still open at end-2022": 0.4
+          },
+          "did_not": {
+            "n": 46,
+            "Failed": 0.609,
+            "Merged or closed without failing": 0.174,
+            "Still open at end-2022": 0.217
+          }
+        },
+        "Cut commercial real estate loans (dollars down 10%+)": {
+          "eligible": 120,
+          "took": 0.208,
+          "catalog_wording": "diversify, sell participations",
+          "took_it": {
+            "n": 25,
+            "Failed": 0.28,
+            "Merged or closed without failing": 0.36,
+            "Still open at end-2022": 0.36
+          },
+          "did_not": {
+            "n": 95,
+            "Failed": 0.411,
+            "Merged or closed without failing": 0.221,
+            "Still open at end-2022": 0.368
+          }
+        },
+        "Replace brokered deposits (share down 25%+)": {
+          "eligible": 58,
+          "took": 0.483,
+          "catalog_wording": "replace hot money with core deposits",
+          "took_it": {
+            "n": 28,
+            "Failed": 0.429,
+            "Merged or closed without failing": 0.25,
+            "Still open at end-2022": 0.321
+          },
+          "did_not": {
+            "n": 30,
+            "Failed": 0.6,
+            "Merged or closed without failing": 0.1,
+            "Still open at end-2022": 0.3
+          }
+        },
+        "Build reserves (reserves / loans up)": {
+          "eligible": 120,
+          "took": 0.492,
+          "catalog_wording": "build reserves",
+          "took_it": {
+            "n": 59,
+            "Failed": 0.475,
+            "Merged or closed without failing": 0.203,
+            "Still open at end-2022": 0.322
+          },
+          "did_not": {
+            "n": 61,
+            "Failed": 0.295,
+            "Merged or closed without failing": 0.295,
+            "Still open at end-2022": 0.41
+          }
+        }
+      }
+    },
+    "Heavy brokered funding": {
+      "banks": 398,
+      "outcomes": {
+        "Failed": 0.344,
+        "Merged or closed without failing": 0.284,
+        "Still open at end-2022": 0.372
+      },
+      "catalog_bank_actions": [
+        "Replace hot money with core deposits; build a contingency funding plan."
+      ],
+      "options": {
+        "Raise capital (Tier 1 dollars up 5%+)": {
+          "eligible": 398,
+          "took": 0.342,
+          "catalog_wording": "raise capital / recapitalize",
+          "took_it": {
+            "n": 136,
+            "Failed": 0.088,
+            "Merged or closed without failing": 0.346,
+            "Still open at end-2022": 0.566
+          },
+          "did_not": {
+            "n": 262,
+            "Failed": 0.477,
+            "Merged or closed without failing": 0.252,
+            "Still open at end-2022": 0.271
+          }
+        },
+        "Return to profit (ROA > 0 a year later)": {
+          "eligible": 217,
+          "took": 0.161,
+          "catalog_wording": "cut costs, reprice loans and deposits",
+          "took_it": {
+            "n": 35,
+            "Failed": 0.086,
+            "Merged or closed without failing": 0.4,
+            "Still open at end-2022": 0.514
+          },
+          "did_not": {
+            "n": 182,
+            "Failed": 0.654,
+            "Merged or closed without failing": 0.225,
+            "Still open at end-2022": 0.121
+          }
+        },
+        "Shrink the balance sheet (assets down 5%+)": {
+          "eligible": 398,
+          "took": 0.462,
+          "catalog_wording": "shrink the balance sheet",
+          "took_it": {
+            "n": 184,
+            "Failed": 0.511,
+            "Merged or closed without failing": 0.304,
+            "Still open at end-2022": 0.185
+          },
+          "did_not": {
+            "n": 214,
+            "Failed": 0.201,
+            "Merged or closed without failing": 0.266,
+            "Still open at end-2022": 0.533
+          }
+        },
+        "Cut construction loans (dollars down 25%+)": {
+          "eligible": 164,
+          "took": 0.329,
+          "catalog_wording": "slow new construction lending",
+          "took_it": {
+            "n": 54,
+            "Failed": 0.519,
+            "Merged or closed without failing": 0.296,
+            "Still open at end-2022": 0.185
+          },
+          "did_not": {
+            "n": 110,
+            "Failed": 0.682,
+            "Merged or closed without failing": 0.145,
+            "Still open at end-2022": 0.173
+          }
+        },
+        "Cut commercial real estate loans (dollars down 10%+)": {
+          "eligible": 196,
+          "took": 0.286,
+          "catalog_wording": "diversify, sell participations",
+          "took_it": {
+            "n": 56,
+            "Failed": 0.464,
+            "Merged or closed without failing": 0.321,
+            "Still open at end-2022": 0.214
+          },
+          "did_not": {
+            "n": 140,
+            "Failed": 0.593,
+            "Merged or closed without failing": 0.186,
+            "Still open at end-2022": 0.221
+          }
+        },
+        "Replace brokered deposits (share down 25%+)": {
+          "eligible": 398,
+          "took": 0.392,
+          "catalog_wording": "replace hot money with core deposits",
+          "took_it": {
+            "n": 156,
+            "Failed": 0.308,
+            "Merged or closed without failing": 0.295,
+            "Still open at end-2022": 0.397
+          },
+          "did_not": {
+            "n": 242,
+            "Failed": 0.368,
+            "Merged or closed without failing": 0.277,
+            "Still open at end-2022": 0.355
+          }
+        },
+        "Build reserves (reserves / loans up)": {
+          "eligible": 398,
+          "took": 0.555,
+          "catalog_wording": "build reserves",
+          "took_it": {
+            "n": 221,
+            "Failed": 0.38,
+            "Merged or closed without failing": 0.267,
+            "Still open at end-2022": 0.353
+          },
+          "did_not": {
+            "n": 177,
+            "Failed": 0.299,
+            "Merged or closed without failing": 0.305,
+            "Still open at end-2022": 0.395
+          }
+        }
+      }
+    },
+    "Rate losses or runnable deposits": {
+      "banks": 481,
+      "outcomes": {
+        "Failed": 0.139,
+        "Merged or closed without failing": 0.389,
+        "Still open at end-2022": 0.472
+      },
+      "catalog_bank_actions": [
+        "Diversify depositors, pre-position collateral at the Federal Reserve and FHLB, test the plan.",
+        "Hedge rate risk, shorten securities duration, raise capital before losses are realized.",
+        "Hold more liquid assets or pledge collateral for borrowing capacity.",
+        "Raise capital and secure contingent funding before depositors notice."
+      ],
+      "options": {
+        "Raise capital (Tier 1 dollars up 5%+)": {
+          "eligible": 481,
+          "took": 0.437,
+          "catalog_wording": "raise capital / recapitalize",
+          "took_it": {
+            "n": 210,
+            "Failed": 0.057,
+            "Merged or closed without failing": 0.367,
+            "Still open at end-2022": 0.576
+          },
+          "did_not": {
+            "n": 271,
+            "Failed": 0.203,
+            "Merged or closed without failing": 0.406,
+            "Still open at end-2022": 0.391
+          }
+        },
+        "Return to profit (ROA > 0 a year later)": {
+          "eligible": 123,
+          "took": 0.236,
+          "catalog_wording": "cut costs, reprice loans and deposits",
+          "took_it": {
+            "n": 29,
+            "Failed": 0.103,
+            "Merged or closed without failing": 0.517,
+            "Still open at end-2022": 0.379
+          },
+          "did_not": {
+            "n": 94,
+            "Failed": 0.457,
+            "Merged or closed without failing": 0.383,
+            "Still open at end-2022": 0.16
+          }
+        },
+        "Shrink the balance sheet (assets down 5%+)": {
+          "eligible": 481,
+          "took": 0.247,
+          "catalog_wording": "shrink the balance sheet",
+          "took_it": {
+            "n": 119,
+            "Failed": 0.269,
+            "Merged or closed without failing": 0.378,
+            "Still open at end-2022": 0.353
+          },
+          "did_not": {
+            "n": 362,
+            "Failed": 0.097,
+            "Merged or closed without failing": 0.392,
+            "Still open at end-2022": 0.511
+          }
+        },
+        "Cut construction loans (dollars down 25%+)": {
+          "eligible": 102,
+          "took": 0.284,
+          "catalog_wording": "slow new construction lending",
+          "took_it": {
+            "n": 29,
+            "Failed": 0.552,
+            "Merged or closed without failing": 0.276,
+            "Still open at end-2022": 0.172
+          },
+          "did_not": {
+            "n": 73,
+            "Failed": 0.384,
+            "Merged or closed without failing": 0.356,
+            "Still open at end-2022": 0.26
+          }
+        },
+        "Cut commercial real estate loans (dollars down 10%+)": {
+          "eligible": 127,
+          "took": 0.157,
+          "catalog_wording": "diversify, sell participations",
+          "took_it": {
+            "n": 20,
+            "Failed": 0.15,
+            "Merged or closed without failing": 0.4,
+            "Still open at end-2022": 0.45
+          },
+          "did_not": {
+            "n": 107,
+            "Failed": 0.411,
+            "Merged or closed without failing": 0.29,
+            "Still open at end-2022": 0.299
+          }
+        },
+        "Replace brokered deposits (share down 25%+)": {
+          "eligible": 110,
+          "took": 0.355,
+          "catalog_wording": "replace hot money with core deposits",
+          "took_it": {
+            "n": 39,
+            "Failed": 0.333,
+            "Merged or closed without failing": 0.282,
+            "Still open at end-2022": 0.385
+          },
+          "did_not": {
+            "n": 71,
+            "Failed": 0.366,
+            "Merged or closed without failing": 0.31,
+            "Still open at end-2022": 0.324
+          }
+        },
+        "Build reserves (reserves / loans up)": {
+          "eligible": 481,
+          "took": 0.509,
+          "catalog_wording": "build reserves",
+          "took_it": {
+            "n": 245,
+            "Failed": 0.176,
+            "Merged or closed without failing": 0.38,
+            "Still open at end-2022": 0.445
+          },
+          "did_not": {
+            "n": 236,
+            "Failed": 0.102,
+            "Merged or closed without failing": 0.398,
+            "Still open at end-2022": 0.5
+          }
+        }
+      }
+    },
+    "Losing money": {
+      "banks": 689,
+      "outcomes": {
+        "Failed": 0.379,
+        "Merged or closed without failing": 0.321,
+        "Still open at end-2022": 0.3
+      },
+      "catalog_bank_actions": [
+        "Cut costs, reprice loans and deposits, stop dividends to preserve capital."
+      ],
+      "options": {
+        "Raise capital (Tier 1 dollars up 5%+)": {
+          "eligible": 689,
+          "took": 0.222,
+          "catalog_wording": "raise capital / recapitalize",
+          "took_it": {
+            "n": 153,
+            "Failed": 0.124,
+            "Merged or closed without failing": 0.359,
+            "Still open at end-2022": 0.516
+          },
+          "did_not": {
+            "n": 536,
+            "Failed": 0.451,
+            "Merged or closed without failing": 0.31,
+            "Still open at end-2022": 0.239
+          }
+        },
+        "Return to profit (ROA > 0 a year later)": {
+          "eligible": 688,
+          "took": 0.231,
+          "catalog_wording": "cut costs, reprice loans and deposits",
+          "took_it": {
+            "n": 159,
+            "Failed": 0.082,
+            "Merged or closed without failing": 0.352,
+            "Still open at end-2022": 0.566
+          },
+          "did_not": {
+            "n": 529,
+            "Failed": 0.469,
+            "Merged or closed without failing": 0.312,
+            "Still open at end-2022": 0.219
+          }
+        },
+        "Shrink the balance sheet (assets down 5%+)": {
+          "eligible": 689,
+          "took": 0.594,
+          "catalog_wording": "shrink the balance sheet",
+          "took_it": {
+            "n": 409,
+            "Failed": 0.447,
+            "Merged or closed without failing": 0.318,
+            "Still open at end-2022": 0.235
+          },
+          "did_not": {
+            "n": 280,
+            "Failed": 0.279,
+            "Merged or closed without failing": 0.325,
+            "Still open at end-2022": 0.396
+          }
+        },
+        "Cut construction loans (dollars down 25%+)": {
+          "eligible": 304,
+          "took": 0.362,
+          "catalog_wording": "slow new construction lending",
+          "took_it": {
+            "n": 110,
+            "Failed": 0.518,
+            "Merged or closed without failing": 0.255,
+            "Still open at end-2022": 0.227
+          },
+          "did_not": {
+            "n": 194,
+            "Failed": 0.665,
+            "Merged or closed without failing": 0.211,
+            "Still open at end-2022": 0.124
+          }
+        },
+        "Cut commercial real estate loans (dollars down 10%+)": {
+          "eligible": 391,
+          "took": 0.368,
+          "catalog_wording": "diversify, sell participations",
+          "took_it": {
+            "n": 144,
+            "Failed": 0.417,
+            "Merged or closed without failing": 0.319,
+            "Still open at end-2022": 0.264
+          },
+          "did_not": {
+            "n": 247,
+            "Failed": 0.619,
+            "Merged or closed without failing": 0.202,
+            "Still open at end-2022": 0.178
+          }
+        },
+        "Replace brokered deposits (share down 25%+)": {
+          "eligible": 217,
+          "took": 0.456,
+          "catalog_wording": "replace hot money with core deposits",
+          "took_it": {
+            "n": 99,
+            "Failed": 0.434,
+            "Merged or closed without failing": 0.303,
+            "Still open at end-2022": 0.263
+          },
+          "did_not": {
+            "n": 118,
+            "Failed": 0.669,
+            "Merged or closed without failing": 0.212,
+            "Still open at end-2022": 0.119
+          }
+        },
+        "Build reserves (reserves / loans up)": {
+          "eligible": 689,
+          "took": 0.511,
+          "catalog_wording": "build reserves",
+          "took_it": {
+            "n": 352,
+            "Failed": 0.446,
+            "Merged or closed without failing": 0.284,
+            "Still open at end-2022": 0.27
+          },
+          "did_not": {
+            "n": 337,
+            "Failed": 0.309,
+            "Merged or closed without failing": 0.359,
+            "Still open at end-2022": 0.332
+          }
+        }
+      }
+    }
+  },
+  "in_brief": [
+    {
+      "situation": "Capital below a PCA line",
+      "banks": 237,
+      "failed": 0.637,
+      "marker": {
+        "option": "Return to profit (ROA > 0 a year later)",
+        "managed_it": 0.11,
+        "failed_if_taken": 0.2,
+        "failed_if_not": 0.714
+      },
+      "action": {
+        "option": "Replace brokered deposits (share down 25%+)",
+        "managed_it": 0.435,
+        "failed_if_taken": 0.568,
+        "failed_if_not": 0.875
+      },
+      "taken_more_by_failed_banks": [
+        "Build reserves (reserves / loans up)"
+      ]
+    },
+    {
+      "situation": "Bad loans exceed capital + reserves",
+      "banks": 331,
+      "failed": 0.625,
+      "marker": {
+        "option": "Return to profit (ROA > 0 a year later)",
+        "managed_it": 0.079,
+        "failed_if_taken": 0.16,
+        "failed_if_not": 0.679
+      },
+      "action": {
+        "option": "Cut commercial real estate loans (dollars down 10%+)",
+        "managed_it": 0.346,
+        "failed_if_taken": 0.455,
+        "failed_if_not": 0.754
+      },
+      "taken_more_by_failed_banks": [
+        "Build reserves (reserves / loans up)"
+      ]
+    },
+    {
+      "situation": "High noncurrent loans",
+      "banks": 650,
+      "failed": 0.394,
+      "marker": {
+        "option": "Return to profit (ROA > 0 a year later)",
+        "managed_it": 0.145,
+        "failed_if_taken": 0.111,
+        "failed_if_not": 0.548
+      },
+      "action": {
+        "option": "Cut commercial real estate loans (dollars down 10%+)",
+        "managed_it": 0.353,
+        "failed_if_taken": 0.432,
+        "failed_if_not": 0.64
+      },
+      "taken_more_by_failed_banks": [
+        "Shrink the balance sheet (assets down 5%+)",
+        "Build reserves (reserves / loans up)"
+      ]
+    },
+    {
+      "situation": "Construction concentration",
+      "banks": 375,
+      "failed": 0.533,
+      "marker": {
+        "option": "Return to profit (ROA > 0 a year later)",
+        "managed_it": 0.109,
+        "failed_if_taken": 0.121,
+        "failed_if_not": 0.672
+      },
+      "action": {
+        "option": "Replace brokered deposits (share down 25%+)",
+        "managed_it": 0.433,
+        "failed_if_taken": 0.493,
+        "failed_if_not": 0.731
+      },
+      "taken_more_by_failed_banks": [
+        "Shrink the balance sheet (assets down 5%+)",
+        "Build reserves (reserves / loans up)"
+      ]
+    },
+    {
+      "situation": "Commercial real estate concentration",
+      "banks": 120,
+      "failed": 0.383,
+      "marker": {
+        "option": "Raise capital (Tier 1 dollars up 5%+)",
+        "managed_it": 0.425,
+        "failed_if_taken": 0.039,
+        "failed_if_not": 0.638
+      },
+      "action": {
+        "option": "Cut construction loans (dollars down 25%+)",
+        "managed_it": 0.395,
+        "failed_if_taken": 0.4,
+        "failed_if_not": 0.609
+      },
+      "taken_more_by_failed_banks": [
+        "Shrink the balance sheet (assets down 5%+)",
+        "Build reserves (reserves / loans up)"
+      ]
+    },
+    {
+      "situation": "Heavy brokered funding",
+      "banks": 398,
+      "failed": 0.344,
+      "marker": {
+        "option": "Return to profit (ROA > 0 a year later)",
+        "managed_it": 0.161,
+        "failed_if_taken": 0.086,
+        "failed_if_not": 0.654
+      },
+      "action": {
+        "option": "Cut construction loans (dollars down 25%+)",
+        "managed_it": 0.329,
+        "failed_if_taken": 0.519,
+        "failed_if_not": 0.682
+      },
+      "taken_more_by_failed_banks": [
+        "Shrink the balance sheet (assets down 5%+)",
+        "Build reserves (reserves / loans up)"
+      ]
+    },
+    {
+      "situation": "Rate losses or runnable deposits",
+      "banks": 481,
+      "failed": 0.139,
+      "marker": {
+        "option": "Return to profit (ROA > 0 a year later)",
+        "managed_it": 0.236,
+        "failed_if_taken": 0.103,
+        "failed_if_not": 0.457
+      },
+      "action": {
+        "option": "Cut commercial real estate loans (dollars down 10%+)",
+        "managed_it": 0.157,
+        "failed_if_taken": 0.15,
+        "failed_if_not": 0.411
+      },
+      "taken_more_by_failed_banks": [
+        "Shrink the balance sheet (assets down 5%+)",
+        "Cut construction loans (dollars down 25%+)",
+        "Build reserves (reserves / loans up)"
+      ]
+    },
+    {
+      "situation": "Losing money",
+      "banks": 689,
+      "failed": 0.379,
+      "marker": {
+        "option": "Return to profit (ROA > 0 a year later)",
+        "managed_it": 0.231,
+        "failed_if_taken": 0.082,
+        "failed_if_not": 0.469
+      },
+      "action": {
+        "option": "Replace brokered deposits (share down 25%+)",
+        "managed_it": 0.456,
+        "failed_if_taken": 0.434,
+        "failed_if_not": 0.669
+      },
+      "taken_more_by_failed_banks": [
+        "Shrink the balance sheet (assets down 5%+)",
+        "Build reserves (reserves / loans up)"
+      ]
+    }
+  ]
+}

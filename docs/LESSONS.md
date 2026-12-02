@@ -19,9 +19,16 @@ we changed, and where the fix lives.
   book was 30% noncurrent at the last report, and the median failure cost the fund 23% of assets in 2008–2012.
 - **Some failures are invisible in public numbers until the end.** United Fidelity Bank (2026) reported $121K of
   nonaccrual multifamily loans on a $3.1B book for two years, then $2.14B in its last report. It was under a public
-  OCC consent order since 2023 and met the order's capital targets. Public data can show a bank is under an order and
+  OCC consent order since 2023 and met the order's capital targets. The model saw what was unusual (expensive and
+  brokered funding, bond losses, real estate relative to capital: +5.3 log-odds vs the median bank), but overlapping
+  inputs with counterintuitive weights (real-estate share of loans, capital after bond losses: -3.6) cancelled most of
+  it, so it stayed at Elevated. Read a model's per-input contributions before explaining a miss in words. Public data can show a bank is under an order and
   whether its earnings are recovering; it can't show what examiners see in the loan files. Enforcement orders work
   best as a separate flag (84% vs 77% of failures caught), not as a model feature (reports/ENFORCEMENT.md).
+- **The remediation playbook is real, but it can't say what's feasible.** Of 1,814 banks entering the Critical
+  tier, banks that stayed open raised capital or got back to profit far more often (44–48%, against 5–11% of banks
+  that failed). Shrinking was mostly forced: 65% of failed banks shrank. Steps from a sourced catalog are the
+  right steps; what decided outcomes (would investors put money in?) isn't in public data (reports/REMEDIATION.md).
 - **Check what a join key really means.** BankFind's `DOCKET` (the OTS docket number) is also filled for thousands of
   state banks, so using it to define "OTS-supervised" quietly doubled the universe. The charter class (`BKCLASS`) fixed it.
 - **Simple rules hold up.** The Texas ratio (bad loans ÷ capital + reserves) needs no training. It caught 43% of

@@ -55,7 +55,9 @@ EWS_LOCAL=1 .venv/bin/python pipeline/run_step.py <step>   # same steps + gates 
   named failed banks only, no metrics, never merged into the pre-registered numbers.
   Enforcement study `src/enforcement.py fetch|run` (docs/ENFORCEMENT_SCOPE.md, reports/ENFORCEMENT.md): OCC (JSON
   API) + OTS (xlsx) actions joined by CHARTER / DOCKET; universe = BKCLASS N/SB/SL; features as-of public date
-  (issue + 60 days). Research only: never to SQL/Power BI/chat (a public order flag could unmask pseudonyms). **Name failed banks
+  (issue + 60 days). Research only: never to SQL/Power BI/chat (a public order flag could unmask pseudonyms).
+  Remediation playbook `src/remediation.py` (reports/REMEDIATION.md): first Critical entry per bank vs a year later;
+  catalog steps taken + outcomes by situation; aggregates only (no pseudonyms/CERTs; tested). Descriptive, not causal. **Name failed banks
   only.** The panel has no names, and false positives are never named.
 - Labels are as-of: report date + 45-day lag, then a 365-day window. Train only on rows whose window
   closed before the test rows were public (`src/split.py`). The random split is a leaky contrast only.

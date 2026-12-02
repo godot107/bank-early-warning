@@ -83,7 +83,27 @@ on reports first public in 2024 or later. Ten banks failed in that window, throu
 2026-11-27, three days after the forward test's cutoff. The frozen model kept it at Elevated or below for almost
 three years. It ranked #1 of 4,284 only on its last report: 89% of its loans were apartment loans, and nonaccrual
 loans jumped from 0.5% to 71% in one quarter. The one public warning that came much earlier was an OCC consent order
-(October 2023). So we added OCC and OTS enforcement history (FDIC and Federal Reserve orders could not be downloaded):
+(October 2023).
+
+Why the model missed it (peer percentiles and the model's own log-odds breakdown in FORWARD_POST.md):
+- **Bad loans and capital looked ordinary.** Its bad-loan and Texas ratios sat between the 27th and 67th
+  percentile of all banks, and its equity ratio near the 40th. Those inputs added almost nothing to its score.
+- **The model did see what was unusual.** At the 2025 Q3 report, expensive funding (top 1% cost of funds), bond
+  losses, brokered deposits (top 4%), real estate relative to capital (top 7%) and weak earnings together added
+  about +5.3 to its log-odds against the median bank.
+- **Two counterweights cancelled most of it.** A 91% real-estate share of loans subtracted 1.9, and capital after
+  bond losses subtracted 1.2 (with net interest margin, 3.6 in all). The model holds several overlapping measures
+  of the same things, and in the 2001–2023 data a high real-estate share, *given* the real-estate-to-capital ratio,
+  went with fewer failures. So the net push left it around the 80th percentile, in the Elevated tier, and its 1-year
+  failure probability (0.03–0.04%) was about the same as the average bank's.
+- **The losses appeared in one report.** Nonaccrual loans went from 0.5% to 71% in a single quarter, which leaves
+  nothing in the earlier reports to rank.
+- **History had no similar case.** Only one earlier failed bank had more than half its loans in multifamily, and
+  such banks failed *less* often than average, so a refit on hindsight doesn't help either.
+- **It wasn't a run.** Uninsured deposits were below the median (23rd–53rd percentile), so the rates-and-run lens
+  didn't flag it.
+
+So we added OCC and OTS enforcement history (FDIC and Federal Reserve orders could not be downloaded):
 - Banks under an open order failed within a year at **8.9×** the rate of others. With a PCA or capital directive,
   79% of banks failed.
 - As a **model feature** it added nothing (it mostly overlaps with weak financials). As a **separate flag** beside
@@ -91,6 +111,25 @@ loans jumped from 0.5% to 71% in one quarter. The one public warning that came m
 - In the 2008–2012 crisis the financial data usually moved first; in 2013–2023 the order came first for 14 of the 15 failed banks that had both.
 - United Fidelity met every numeric target in its order (capital up, brokered deposits halved) while earnings stayed
   negative. A tracker built on public data would have read it as recovering.
+
+**Do the remediation steps happen, and which paths worked?** ([reports/REMEDIATION.md](reports/REMEDIATION.md)).
+The chat analyst's plans come from a fixed, sourced catalog (`src/kpis.py`), not from the model. To check them
+against history, we took each bank's first quarter in the Critical tier (1,814 banks, 2005–2021) and looked at its
+report a year later:
+- **The steps are real.** Raising capital, cutting construction and real estate loans, replacing brokered deposits
+  and shrinking all happened at scale (28–39% of eligible banks each).
+- **Raising capital and returning to profit separated the survivors from the failures.** Each was managed by
+  25–48% of the banks that merged or stayed open, against 5–11% of the banks that failed.
+- **Shrinking is not a path out.** 65% of the banks that failed shrank, mostly by force (loans running off,
+  brokered funding cut off).
+- **A playbook by situation** (capital below a PCA line, bad loans above capital, concentrations, brokered funding,
+  rate losses, losing money) lists each option, how often banks managed it, and how they ended. For example: of
+  banks with bad loans above capital + reserves, the 35% that cut commercial real estate loans failed 46% of the
+  time, against 75% for those that didn't.
+- **Supervisors usually moved first:** 62% of OCC/OTS banks that later failed were already under a public order
+  when they entered Critical, against 14% of those that didn't fail.
+- **Descriptive, not causal.** Banks able to raise capital were often healthier to begin with, and whether investors
+  would put in money isn't in any public report.
 
 **Leakage check.** A random split of bank-quarters scores ROC AUC 0.993, compared with 0.88 for the same
 model frozen at the end of 2007 and tested on the crisis. The random split lets later quarters of the same
@@ -233,6 +272,7 @@ fixed read-only tools, and every quote, figure and link in its answers is checke
 | [FORWARD_TEST.md](docs/FORWARD_TEST.md) → [FORWARD.md](reports/FORWARD.md) | The pre-registered 2024–2026 test and its results |
 | [FORWARD_POST.md](reports/FORWARD_POST.md) | Closings after the forward test's cutoff (United Fidelity Bank, 2026) |
 | [ENFORCEMENT_SCOPE.md](docs/ENFORCEMENT_SCOPE.md) → [ENFORCEMENT.md](reports/ENFORCEMENT.md) | Public enforcement orders as a warning signal, and how orders end |
+| [REMEDIATION.md](reports/REMEDIATION.md) | What Critical-tier banks did next, and a playbook of paths by situation |
 | [SECURITY.md](docs/SECURITY.md) | Prompt injection, least privilege and answer checks |
 | [INVESTORS.md](docs/INVESTORS.md) | How failed-bank assets are sold; loss and loan-book history |
 | [SCOPE.md](docs/SCOPE.md) · [DATA_SOURCES.md](docs/DATA_SOURCES.md) · [GROUNDING.md](docs/GROUNDING.md) · [PRIOR_ART.md](docs/PRIOR_ART.md) | Rules, data, fact checks against the FDIC, related research |

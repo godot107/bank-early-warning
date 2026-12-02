@@ -82,12 +82,27 @@ def scored_panel() -> pd.DataFrame:
     study = pd.read_parquet(PROCESSED / "panel.parquet")
     feats, m, *_ = forward.frozen_model(study)
     platt, lo, hi, *_ = forward.frozen_calibration(study)
+    # Per-feature contribution to the log-odds (standardized value x coefficient), as a difference from the median
+    # bank in the same quarter. Missing-value indicator terms are left out (they are near zero for full reports).
+    imp, sc, lr = (step for _, step in m.steps)
+    z = sc.transform(imp.transform(p[feats]))[:, :len(feats)] * lr.coef_[0][:len(feats)]
+    contrib = pd.DataFrame(z, columns=[f"contrib_{f}" for f in feats], index=p.index)
+    p = pd.concat([p, contrib - contrib.groupby(p["REPDTE"]).transform("median")], axis=1)
+    p.attrs["features"] = list(feats)
     p["credit_prob"] = m.predict_proba(p[feats])[:, 1]
     p["logodds"] = m.decision_function(p[feats])
     p["pd_1y"] = platt.predict_proba(p[["logodds"]].clip(lo, hi))[:, 1]
     score.risk_columns(p)
     p["banks_in_quarter"] = p.groupby("REPDTE")["CERT"].transform("size")
     return p
+
+
+# Peer percentiles shown per report (100 = highest value among all banks that quarter).
+PEER_FEATURES = ("equity_ratio", "npl_ratio", "texas_ratio", "roa", "nim", "cost_of_funds",
+                 "brokered_share", "cre_to_capital", "uninsured_share", "asset_growth_3y")
+
+
+CONTRIB_SHOW = 0.3
 
 
 def run() -> dict:
@@ -100,6 +115,7 @@ def run() -> dict:
         rows = p[(p["CERT"] == f["CERT"]) & (p["available"] < f["FAILDATE"])].sort_values("REPDTE")
         b = {"bank": f"{f['NAME']} ({f['CITY']}, {f['STATE']})", "failed": f"{f['FAILDATE']:%Y-%m-%d}", "reports": []}
         for _, r in rows.iterrows():
+            q = p[p["REPDTE"] == r["REPDTE"]]
             b["reports"].append({
                 "report": f"{r['REPDTE']:%Y-%m-%d}", "public": f"{r['available']:%Y-%m-%d}",
                 "in_preregistered_window": bool(r["REPDTE"] <= pd.Timestamp(FORWARD_LAST_REPORT)),
@@ -107,17 +123,15 @@ def run() -> dict:
                 "assets_m": round(float(r["ASSET"]) / 1000, 1), "risk_score": float(r["risk_score"]), "tier": r["tier"],
                 "rank": int(r["rank_in_quarter"]), "of": int(r["banks_in_quarter"]), "lens": r["lens"],
                 "credit_pct": round(float(r["credit_pct"]), 1), "rate_pct": round(float(r["rate_pct"]), 1),
-                "pd_1y": round(float(r["pd_1y"]), 5)})
+                "pd_1y": round(float(r["pd_1y"]), 5), "pd_1y_all_banks_mean": round(float(q["pd_1y"].mean()), 5),
+                "peer_percentile": {k: round(100 * float((q[k] < r[k]).mean()), 1) for k in PEER_FEATURES},
+                "logodds_vs_median_by_feature": {f: round(float(r[f"contrib_{f}"]), 2) for f in p.attrs["features"]}})
         if len(rows):
             last = rows.iloc[-1]
             gross = float(pd.to_numeric(last["raw_LNLSGR"], errors="coerce"))
             b["loan_mix_last_report"] = {lab: round(100 * float(pd.to_numeric(last[f"raw_{c}"], errors="coerce")) / gross, 1)
                                          for c, lab in LOAN_MIX.items()
                                          if gross > 0 and pd.notna(pd.to_numeric(last[f"raw_{c}"], errors="coerce"))}
-            q = p[p["REPDTE"] == last["REPDTE"]]
-            b["peer_percentile_last_report"] = {k: round(100 * float((q[k] < last[k]).mean()), 1) for k in
-                                                ("equity_ratio", "npl_ratio", "texas_ratio", "roa", "nim", "cost_of_funds",
-                                                 "brokered_share", "cre_to_capital", "uninsured_share", "asset_growth_3y")}
             b["best_tier"] = rows.loc[rows["risk_score"].idxmax(), "tier"]
         res["banks"].append(b)
     REPORTS.mkdir(exist_ok=True)
@@ -138,19 +152,31 @@ def write_markdown(r: dict) -> None:
         if not b["reports"]:
             L += ["No report scored before the closing.", ""]
             continue
-        L += ["| Report | Public | Assets $M | Score | Tier | Rank | Lens | Credit pct | Rate pct | 1-yr PD | Note |",
-              "|---|---|---|---|---|---|---|---|---|---|---|"]
+        L += ["| Report | Public | Assets $M | Score | Tier | Rank | Lens | Credit pct | Rate pct | 1-yr PD | All banks' mean PD | Note |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for x in b["reports"]:
             note = "pre-registered window" if x["in_preregistered_window"] else "after window"
             if x["within_1y_of_failure"]:
                 note += ", failure within 1 year"
             L.append(f"| {x['report']} | {x['public']} | {x['assets_m']:,} | {x['risk_score']} | {x['tier']} | "
-                     f"#{x['rank']:,} of {x['of']:,} | {x['lens']} | {x['credit_pct']} | {x['rate_pct']} | {x['pd_1y']:.2%} | {note} |")
+                     f"#{x['rank']:,} of {x['of']:,} | {x['lens']} | {x['credit_pct']} | {x['rate_pct']} | {x['pd_1y']:.2%} | {x['pd_1y_all_banks_mean']:.2%} | {note} |")
         L += ["", f"Best tier: **{b['best_tier']}**.", "",
               "Loan mix in the last report before the closing (% of gross loans): " +
               ", ".join(f"{k} {v}%" for k, v in sorted(b["loan_mix_last_report"].items(), key=lambda kv: -kv[1])) + ".", "",
-              "Percentile against all banks in that quarter (100 = highest value): " +
-              ", ".join(f"{k} {v}" for k, v in b["peer_percentile_last_report"].items()) + ".", ""]
+              "Percentile against all banks in the same quarter (100 = highest value; for roa, nim and equity_ratio a low "
+              "percentile is the risky side):", "",
+              "| Report | " + " | ".join(PEER_FEATURES) + " |", "|---|" + "---|" * len(PEER_FEATURES)]
+        L += [f"| {x['report']} | " + " | ".join(str(x["peer_percentile"][k]) for k in PEER_FEATURES) + " |"
+              for x in b["reports"]]
+        c = pd.DataFrame({x["report"]: x["logodds_vs_median_by_feature"] for x in b["reports"]})
+        c = c[c.abs().max(axis=1) >= CONTRIB_SHOW]
+        c = c.loc[c[c.columns[-2 if len(c.columns) > 1 else -1]].sort_values().index]
+        L += ["", "What moved the frozen model's score: each input's contribution to the log-odds, as a difference "
+              "from the median bank that quarter (positive = riskier). Inputs with |contribution| >= "
+              f"{CONTRIB_SHOW} in some report:", "",
+              "| Input | " + " | ".join(c.columns) + " |", "|---|" + "---|" * len(c.columns)]
+        L += [f"| {f} | " + " | ".join(f"{v:+.2f}" for v in row) + " |" for f, row in c.iterrows()]
+        L += [""]
     L += ["Only banks on the FDIC failed bank list are named here (docs/SCOPE.md)."]
     (REPORTS / "FORWARD_POST.md").write_text("\n".join(L) + "\n")
 
